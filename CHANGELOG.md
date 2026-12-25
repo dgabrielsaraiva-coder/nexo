@@ -5,6 +5,7 @@ Mudanças relevantes do projeto, da mais recente para a mais antiga.
 ## Não lançado
 
 ### 25/12/2026
+- `docs/decisoes.md` passa a trazer o estado atual e as decisões tomadas em conversa. O desenho do novo campus está em `docs/campus/`.
 - Modelo aprovado do novo campus, de dia e de noite, em `docs/campus/`. São imagens de referência: o campus do jogo ainda não mudou.
 - Primeiras telas: início com o campus, módulo 1 (Entender, Com calma, Desafio, Na empresa, Treino rápido e ponte para Cálculo 1), Duelo rápido, ajustes de tema e progresso guardado no navegador. Para abrir: `index.html`.
 - Módulo dominado: acerto de primeira e sem dica em 6 dos 9 tipos, em 2 dias diferentes. Treino rápido só usa relógio depois de 5 acertos assim em Com calma ou Na empresa. Os números são ajustáveis em `js/motor/progresso.js`.

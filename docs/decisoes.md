@@ -2,7 +2,26 @@
 
 Da mais recente para a mais antiga. Cada item foi aprovado pelo responsável pelo projeto, salvo indicação.
 
+O Git é a fonte das informações do projeto. Para retomar o trabalho, leia nesta ordem: "Estado atual" abaixo, `CHANGELOG.md` e só a parte necessária de `especificacao.md`.
+
+## Estado atual (25/12/2026)
+- **Pronto:** motor, módulo 1, Duelo rápido e telas, com modo claro e escuro (Ajustes, Tema). Estão nos Pull Requests nº 2 (base) e nº 3 (telas, sobre o nº 2). Nada foi juntado a `main`.
+- **Aprovado e ainda fora do jogo:** o novo campus, descrito abaixo.
+- **Falta o responsável:**
+  1. Dizer se aprova o formato do módulo 1 e do Duelo rápido.
+  2. Autorizar a junção dos Pull Requests nº 2 e nº 3.
+  3. Autorizar a troca do campus no jogo e escolher alunos parados ou com movimento leve.
+- **Depois disso:** módulos 2 a 8 e Duelo de raciocínio; módulos 9 a 11, diagnóstico e publicação; por fim, trilha de Cálculo 1 e Duelo de empresas. Se o tempo apertar, a prioridade é 1, 2, 3, 4, 6, 7, 11 e Duelo rápido. Prazo da versão individual: 27/12/2026.
+
 ## 25/12/2026
+- **Novo campus:** modelo em `docs/campus/` (imagens e desenho em `modelo-dia.html` e `modelo-noite.html`).
+  - Lugares: 1 Cantina, 2 Restaurante, 3 Laboratórios, 4 Biblioteca, 5 Empresa Júnior, 6 Bloco B, 7 Quadra, 8 Campo de futebol, 9 Academia, 10 Piscina, 11 Parque Acadêmico, Cálculo 1 no Bloco F. A horta é só cenário.
+  - Cada prédio sai do traço e ganha cor quando o módulo é dominado. À noite, as janelas acendem.
+  - Alunos espalhados em volta do campus, não concentrados no centro. Campo em frente à piscina, com um gol virado para ela. Horta em pneus na beirada. Poucos bancos, nos pontos do modelo.
+  - Proposta do Claude, a validar: os alunos de cada lugar aparecem quando o módulo é dominado, e o celular mostra menos gente.
+  - Não citar a instituição que inspirou o campus nem publicar fotos dela, salvo pedido do responsável.
+- **Ritmo de trabalho:** pausa ao fim de cada etapa, até o responsável responder. Antes de testes pesados, medir processador e memória. Rodar os casos de `testes/navegador.py` um por vez.
+- **Critérios técnicos do Claude, a validar:** módulo dominado com acerto de primeira e sem dica em 6 dos 9 tipos, em 2 dias diferentes; relógio do treino só depois de 5 acertos assim.
 - **Nome:** NEXO, com o subtítulo Matemática Universitária. Ressalvas conhecidas: existe o Nexo Jornal, e o registro no INPI não foi consultado.
 - **Visual:** proposta NEXO (azul como cor de ação, X formado por duas curvas, campus mantido).
 - **Colaboração:** fluxo da Issue nº 1. ChatGPT especifica e revisa; Claude implementa e testa; o responsável aprova.
@@ -13,4 +32,4 @@ Da mais recente para a mais antiga. Cada item foi aprovado pelo responsável pel
 
 ## Em aberto
 - Serviço para o multiplayer. Recomendação técnica: Cloudflare Durable Objects.
-- Dúvidas com o ChatGPT dentro do NEXO. Recomendação técnica: um botão que abre a pergunta fora da plataforma, sem chave de API no navegador.
+- Dúvidas com o ChatGPT dentro do NEXO. Recomendação técnica: um botão que abre a pergunta fora da plataforma, sem chave de API no navegador. O botão ficou fora das telas até a decisão.
