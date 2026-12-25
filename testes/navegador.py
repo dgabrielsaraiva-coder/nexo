@@ -41,8 +41,17 @@ def rodar(caso):
             if cel:
                 for t in valor: g.click(f'.teclado .tecla:text-is("{t}")')
             else: g.fill('#resposta', valor)
+        mostrados = {}  # tipos cujo exemplo já apareceu resolvido, por página
+        def exemplos(g):
+            g.wait_for_selector('.exercicio, .exemplo.visto, .placar-final')
+            while g.locator('.exemplo.visto').count():
+                x = g.locator('.exemplo.visto'); tipos = x.get_attribute('data-tipos').split(); ok(x.is_visible() and x.locator('.passos li').first.is_visible() and x.locator('.cuidado').is_visible(), f'exemplo de {tipos} resolvido e visível')
+                ok(g.locator('#resposta, .opcao').count() == 0, f'exercício junto do primeiro exemplo de {tipos}'); ok(g.evaluate(SOBRA) <= 0, f'sobra no exemplo de {tipos}'); c = g.evaluate(CONTRASTE); ok(not c, f'contraste no exemplo de {tipos}: {c}')
+                if not mostrados.get(g): g.screenshot(path=str(FOTOS / f'{caso}-exemplo.png'), full_page=True)
+                novo = not set(tipos) <= mostrados.setdefault(g, set()); ok(novo, f'exemplo de {tipos} repetido'); mostrados[g].update(tipos); g.click('text=Agora é a minha vez'); g.wait_for_selector('.exercicio')
+        def ver_ordem(g): e = g.evaluate(CERTA); ok(e['t'] in mostrados.get(g, ()), f'{e["t"]}: primeira tentativa antes do exemplo'); return e
         def resolver(g, cel, errar=False):
-            e = g.evaluate(CERTA)
+            exemplos(g); e = ver_ordem(g)
             if e['f'] == 'numero':
                 if errar and e['erro']:
                     responder(g, e['erro'], cel); g.click('.resposta .btn'); ok(g.locator('.retorno.errado p').first.inner_text() != '', 'erro sem explicação')
@@ -56,7 +65,6 @@ def rodar(caso):
             return e['t']
         def etapa(g, cel, errar_em=(), foto=None):
             vistos = []
-            if g.locator('text=Começar a praticar').count(): ok(g.locator('details.exemplo').count() >= 3 and g.locator('details[open] .passos li').count() > 0, 'exemplos antes da prática'); ok(not g.evaluate(CONTRASTE), f'contraste nos exemplos {g.evaluate(CONTRASTE)}'); g.click('text=Começar a praticar')
             for k in range(20):
                 if g.locator('.placar-final').count(): break
                 if k in errar_em: g.click('text=Dica 1 de 3'); ok('Dica 1' in g.inner_text('.dicas'), 'dica não apareceu')
@@ -82,6 +90,15 @@ def rodar(caso):
                     for n in range(1, 13): g.evaluate("(n) => { window.clicado = 0; document.querySelector(`.predio[data-n=\"${n}\"] path`).dispatchEvent(new MouseEvent('click', { bubbles: true })); }", n); ok(g.evaluate('clicado') == n, f'{nome}: clique no lugar {n}')
                     g.emulate_media(reduced_motion='reduce'); ok(g.evaluate("[...document.querySelectorAll('.campus *')].every((e) => getComputedStyle(e).animationName === 'none')"), f'{nome}: movimento apesar da preferência')
                     g.context.close()
+            # O mapa é só visual: a lista ao lado leva aos mesmos lugares, com estado e módulo sugerido, por teclado e em tela pequena
+            for larg in (320, 360, 1280):
+                g = pagina(larg < 700, False, larg); ir(g, ''); ok(g.get_attribute('.campus', 'aria-hidden') == 'true' and g.locator('.campus a, .campus button, .campus [tabindex]').count() == 0, f'mapa fora da leitura e do teclado em {larg}px')
+                abertos = g.evaluate("[...document.querySelectorAll('.predio.aberto')].map((e) => +e.dataset.n)"); links = g.evaluate("[...document.querySelectorAll('.lista-modulos ul a')].map((e) => ({ n: +e.hash.slice(3), nome: e.getAttribute('aria-label'), alto: e.getBoundingClientRect().height }))")
+                ok(abertos and abertos == [x['n'] for x in links], f'a lista leva a todos os lugares abertos: {abertos} {links}'); ok(all(any(q in x['nome'] for q in ('não iniciado', 'em estudo', 'dominado')) for x in links), 'estado no nome do link')
+                ok(sum('módulo sugerido agora' in x['nome'] for x in links) == 1, 'um módulo sugerido'); ok(all(x['alto'] >= 44 for x in links), f'links pequenos em {larg}px'); ok(g.locator('.lista-modulos .fechado').count() == 12 - len(links), 'módulos fechados aparecem na lista'); ok(g.evaluate(SOBRA) <= 0, f'lista com sobra em {larg}px')
+                vistos = set()
+                for _ in range(30): g.keyboard.press('Tab'); vistos.add(g.evaluate("document.activeElement.getAttribute('href')"))
+                ok(all(f"#/m{x['n']:02d}" in vistos for x in links), f'teclado não chega a todos os módulos em {larg}px'); g.context.close()
             ok(0 < gente[True] < gente[False], f'celular deveria mostrar menos gente: {gente}')
             # O tema escolhido nos ajustes vale mais que o do aparelho
             g = pagina(False, True); ir(g, 'ajustes'); g.check('input[value=claro]'); g.evaluate("location.hash = '#/'"); g.wait_for_selector('.campus'); g.evaluate(CAMPUS, [1]); ok(g.evaluate(VISIVEIS, '.poste') == 0, 'tema claro com campus de noite')
@@ -101,11 +118,11 @@ def rodar(caso):
             # Treino antes de "Com calma": sem relógio
             ir(g, 'm01/treino'); ok('sem relógio' in g.inner_text('main'), 'treino deveria começar sem relógio'); g.click('text=Começar')
             for k in range(15):
-                e = g.evaluate(CERTA); responder(g, e['erro'] if k == 2 and e['erro'] else e['r'], cel); g.click('.resposta .btn')
+                exemplos(g); e = ver_ordem(g); responder(g, e['erro'] if k == 2 and e['erro'] else e['r'], cel); g.click('.resposta .btn')
                 if g.locator('.retorno.errado').count(): g.click('text=Continuar')
             ok(g.locator('.placar-final').count() == 1, 'fim do treino sem relógio')
             # As partes com exercícios
-            ir(g, 'm01/calma'); g.screenshot(path=str(FOTOS / f'{caso}-exemplos.png')); g.click('text=Começar a praticar'); ok(g.locator('text=Rever o exemplo resolvido').count() == 1, 'exemplo disponível no exercício'); g.screenshot(path=str(FOTOS / f'{caso}-exercicio.png')); v = etapa(g, cel, (0, 6), (6, 'retorno')); ok(len(set(v)) == 9, f'com calma deveria ter 9 tipos, teve {len(set(v))}')
+            ir(g, 'm01/calma'); exemplos(g); ok(g.locator('text=Rever o exemplo resolvido').count() == 1, 'exemplo disponível no exercício'); g.screenshot(path=str(FOTOS / f'{caso}-exercicio.png')); v = etapa(g, cel, (0, 6), (6, 'retorno')); ok(len(set(v)) == 9, f'com calma deveria ter 9 tipos, teve {len(set(v))}')
             ok('Vale revisar' in g.inner_text('main'), 'fim da etapa não mostra o que travou'); g.screenshot(path=str(FOTOS / f'{caso}-fim-etapa.png'))
             for r, n in [('desafio', 6), ('empresa', 5), ('calculo', 3)]: ir(g, 'm01/' + r); v = etapa(g, cel, (1,)); ok(len(v) == n, f'{r}: {len(v)} exercícios')
             # Treino com relógio, que para durante a explicação
@@ -139,7 +156,7 @@ def rodar(caso):
                     # Todas as fórmulas longas do módulo cabem
                     for tipo in ('parenteses-passo', 'achar-erro', 'por-que', 'lucro'):
                         for nivel in (1, 2, 3):
-                            g.evaluate(f"NEXO.motor.gerarOriginal ??= NEXO.motor.gerar; NEXO.motor.gerar = (m, t, n, s) => NEXO.motor.gerarOriginal(m, '{tipo}', {nivel}, s); location.hash = '#/m01'"); g.wait_for_selector('.partes'); g.evaluate("location.hash = '#/m01/calma'"); g.wait_for_selector('.exercicio, details'); g.locator('text=Começar a praticar').count() and g.click('text=Começar a praticar'); s = g.evaluate(SOBRA); ok(s <= 0, f'{tipo} nível {nivel}: sobra de {s}px')
+                            g.evaluate(f"NEXO.motor.gerarOriginal ??= NEXO.motor.gerar; NEXO.motor.gerar = (m, t, n, s) => NEXO.motor.gerarOriginal(m, '{tipo}', {nivel}, s); location.hash = '#/m01'"); g.wait_for_selector('.partes'); g.evaluate("location.hash = '#/m01/calma'"); g.wait_for_selector('.exercicio, .exemplo.visto'); exemplos(g); s = g.evaluate(SOBRA); ok(s <= 0, f'{tipo} nível {nivel}: sobra de {s}px')
                             if nivel == 3: g.screenshot(path=str(FOTOS / f'limites-{tipo}.png'))
             g = pagina(False, False); g.add_init_script("Object.defineProperty(window, 'localStorage', { get() { throw new Error('bloqueado'); } })"); ir(g, 'm01/calma'); etapa(g, False); ir(g, 'ajustes')
             g.evaluate("NEXO.progresso.tema('claro')"); g.evaluate("location.hash = '#/'"); g.wait_for_selector('.campus'); g.evaluate("location.hash = '#/ajustes'"); g.wait_for_selector('fieldset'); ok('não permite guardar' in g.inner_text('main'), 'aviso de armazenamento bloqueado')
@@ -154,10 +171,10 @@ def rodar(caso):
             for _ in range(30):
                 g.keyboard.press('Tab')
                 if (g.evaluate("document.activeElement.getAttribute('href')") or '') == '#/m01/calma': break
-            g.keyboard.press('Enter'); g.wait_for_selector('details')
+            g.keyboard.press('Enter'); g.wait_for_selector('.exemplo.visto')
             for _ in range(12):
                 g.keyboard.press('Tab')
-                if g.evaluate("document.activeElement.textContent") == 'Começar a praticar': break
+                if g.evaluate("document.activeElement.textContent") == 'Agora é a minha vez': break
             g.keyboard.press('Enter'); g.wait_for_selector('#resposta'); e = g.evaluate(CERTA); g.keyboard.type('abc'); g.keyboard.press('Enter'); ok('Digite um número' in g.inner_text('#aviso'), 'texto inválido'); g.keyboard.press('Control+A'); g.keyboard.type(e['r'].replace('−', '-')); g.keyboard.press('Enter'); g.wait_for_selector('.retorno.certo'); g.keyboard.press('Enter')
             ok(g.inner_text('.contador') == '2 de 9', 'teclado não avançou')
             ok(g.evaluate("NEXO.progresso.abrir().modulos.m01.tipos['soma-sinais'].limpos") == 1, 'texto inválido contou como erro')

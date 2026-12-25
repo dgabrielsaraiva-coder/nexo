@@ -159,6 +159,16 @@
     relogio('5 acertos do mesmo tipo não liberam', Array(5).fill(['ordem', 1]), false);
     relogio('5 acertos em 2 tipos não liberam', [['ordem', 1], ['ordem', 1], ['ordem', 1], ['mental', 1], ['mental', 1]], false);
     relogio('Na empresa não substitui Com calma', [['ordem', 1], ['ordem', 1], ['mental', 1], ['mental', 1], ['lucro', 0], ['lucro', 0]], false);
+    // Dado local estranho não libera o relógio
+    const cru = (nome, tipos, espera) => { limpa({ versao: 1, modulos: { m01: { tipos, partes: {} } } }); const r = tentar(() => P.prontoParaRelogio('m01')); ok(r === espera, 'relógio: ' + nome, String(r)); }, c = (emCalma) => ({ feitos: 9, limpos: 9, emCalma });
+    cru('três tipos desconhecidos não liberam', { inventado: c(5), outro: c(5), mais: c(5) }, false);
+    cru('dois tipos válidos e um desconhecido não liberam', { ordem: c(5), mental: c(5), inventado: c(5) }, false);
+    cru('os acertos de um tipo desconhecido não somam', { ordem: c(1), mental: c(1), lucro: c(1), inventado: c(9) }, false);
+    cru('valores malformados não contam', { ordem: c('9'), mental: c(-3), lucro: c(null), 'soma-sinais': c(1.5), 'produto-sinais': [], 'potencia-sinal': 7, 'achar-erro': c(Infinity) }, false);
+    cru('dois válidos e um malformado não liberam', { ordem: c(4), mental: c(4), lucro: c('4') }, false);
+    cru('três válidos liberam mesmo com lixo ao lado', { ordem: c(2), mental: c(2), lucro: c(1), inventado: 'x', 'por-que': null }, true);
+    cru('nome herdado de objeto não conta', { ordem: c(3), mental: c(3), constructor: c(3), toString: c(3) }, false);
+    ok(tentar(() => P.prontoParaRelogio('m99')) === false, 'relógio: módulo inexistente não libera');
     relogio('acertos com dica não liberam', [['ordem', 1], ['ordem', 1], ['mental', 1], ['mental', 1], ['lucro', 1, false]], false);
     ok(P.hoje(new Date(2026, 0, 31, 23, 59)) === D1 && P.hoje(new Date(2026, 1, 1, 0, 0)) === D2, 'a data muda à meia-noite do aparelho');
     limpa(); }
