@@ -36,6 +36,7 @@
       botao('Praticar com calma', () => { P.marcarParte(m.id, 'entender'); location.hash = `#/${m.id}/calma`; })));
   }
 
+  const resultado = (e) => formula((e.incognita ? e.incognita + '=' : '') + NEXO.num.paraExpr(e.resposta, e.decimal));
   const passos = (e) => e.passos.length ? h('ol', { class: 'passos' }, e.passos.map((p) => h('li', null, formula(p.expr), h('span', null, rico(p.porque))))) : null;
   const conta = (e) => e.expr ? h('p', { class: 'conta' }, formula(e.expr)) : null;
 
@@ -156,7 +157,7 @@
   // As contas mais demoradas, com um caminho mais curto e o motivo.
   function caminhos(lista, titulo) {
     return h('section', { class: 'caminhos' }, h('h2', null, titulo), h('ul', null, lista.map(({ e, tempo, dada, pulada }) => h('li', null,
-      h('p', { class: 'cabeca' }, formula(e.expr), ' = ', formula(NEXO.num.paraExpr(e.resposta, e.decimal)), tempo ? h('small', null, segundos(tempo)) : null, dada ? h('small', null, `Você respondeu ${dada}`) : pulada ? h('small', null, 'Você pulou') : null),
+      h('p', { class: 'cabeca' }, formula(e.expr), e.incognita ? ', ' : ' = ', resultado(e), tempo ? h('small', null, segundos(tempo)) : null, dada ? h('small', null, `Você respondeu ${dada}`) : pulada ? h('small', null, 'Você pulou') : null),
       h('p', null, 'Caminho: ', formula(e.passos[0].expr), '. ', rico(e.passos[0].porque))))));
   }
 
@@ -179,7 +180,7 @@
       fazer(t, recado);
     }
     function fazer(t, recado) {
-      const e = M.gerar(m.id, t.id, nivelDe(m.id, t.id, 3), semente());
+      const e = M.gerar(m.id, t.id, nivelDe(m.id, t.id, t.rapidoAte || 3), semente());
       NEXO.app.atual = e; atual = e; const antes = agora();
       const aviso = h('div', { id: 'aviso', 'aria-live': 'polite' }, recado || null), ent = campoResposta((v) => {
         const c = M.corrigir(e, v);
@@ -190,7 +191,7 @@
         if (c.certa) return proxima(h('p', { class: 'curto certo' }, icone('certo'), 'Certa'));
         const seguir = botao('Continuar', () => proxima());
         ent.campo.disabled = true; ent.teclado.remove();
-        aviso.replaceChildren(h('section', { class: 'retorno errado' }, h('h2', null, icone('erro'), c.titulo || 'Não foi dessa vez'), h('p', null, rico(c.porque || e.passos[0].porque)), h('p', null, 'Resultado: ', formula(NEXO.num.paraExpr(e.resposta, e.decimal))), relogio ? h('p', { class: 'ajuda' }, 'O relógio está parado.') : null), seguir);
+        aviso.replaceChildren(h('section', { class: 'retorno errado' }, h('h2', null, icone('erro'), c.titulo || 'Não foi dessa vez'), h('p', null, rico(c.porque || e.passos[0].porque)), h('p', null, 'Resultado: ', resultado(e)), relogio ? h('p', { class: 'ajuda' }, 'O relógio está parado.') : null), seguir);
         seguir.focus();
       });
       ent.forma.append(h('button', { type: 'submit', class: 'btn' }, 'Responder'));
@@ -212,7 +213,7 @@
         if (erradas.length) nos.push(caminhos(erradas.map(({ e, dada }) => ({ e, dada })), 'Contas para rever'));
         if (relogio && certas.length) nos.push(caminhos(certas.slice().sort((a, b) => b.tempo / b.segundos - a.tempo / a.segundos).slice(0, 3).map(({ e, tempo }) => ({ e, tempo })), 'Onde você mais demorou'));
       }
-      nos.push(h('div', { class: 'acoes' }, h('a', { class: 'btn', href: `#/duelo` }, 'Desafiar a máquina'), botao('Treinar de novo', () => NEXO.app.abrir(), { sec: true }), h('a', { class: 'btn sec', href: `#/${m.id}` }, 'Voltar ao módulo')));
+      nos.push(h('div', { class: 'acoes' }, h('a', { class: 'btn', href: `#/duelo/${m.id}` }, 'Desafiar a máquina'), botao('Treinar de novo', () => NEXO.app.abrir(), { sec: true }), h('a', { class: 'btn sec', href: `#/${m.id}` }, 'Voltar ao módulo')));
       corpo.replaceChildren(...nos); globalThis.scrollTo(0, 0); t.focus();
     }
     corpo.append(h1('Treino rápido'), h('p', null, relogio ? 'Responda o que conseguir em 3 minutos. O relógio para enquanto você lê uma explicação.' : `São ${CONTAS} contas, sem relógio. O tempo só entra depois de 5 acertos de primeira e sem dica em "Com calma", em pelo menos 3 tipos de exercício.`), h('div', { class: 'acoes' }, botao('Começar', comecar), relogio ? null : h('a', { class: 'btn sec', href: `#/${m.id}/calma` }, 'Fazer "Com calma" antes')));

@@ -27,7 +27,7 @@
     const s = NEXO.num.sorteio(semente), tipos = NEXO.motor.modulos.get(idModulo).tipos.filter((t) => t.rapido);
     const contas = [], maquina = [];
     for (let i = 0; i < 80; i++) {
-      const e = NEXO.motor.gerar(idModulo, s.um(tipos).id, nivel.dificuldade, s.inteiro(1, 2 ** 31));
+      const t = s.um(tipos), e = NEXO.motor.gerar(idModulo, t.id, Math.min(nivel.dificuldade, t.rapidoAte || 3), s.inteiro(1, 2 ** 31));
       contas.push(e);
       const tempo = Math.max(1.5, e.segundos * nivel.ritmo * (0.7 + 0.6 * s.real())), certa = s.real() < nivel.acerto;
       const errada = e.erros.length ? s.um(e.erros).valor : NEXO.num.fr(e.resposta.n + e.resposta.d, e.resposta.d);

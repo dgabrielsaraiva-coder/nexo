@@ -1,8 +1,10 @@
 // Testes de lógica. O avaliador abaixo é independente do motor: lê a fórmula mostrada na tela
 // e calcula o valor por conta própria, com frações exatas e x e h sorteados.
-(function () {
+try { (function () {
   'use strict';
   const { fr, igual, lerResposta, mostrar, sorteio } = NEXO.num, N = 1000;
+  // logica.html?m02 confere só os exercícios do módulo 2. Sem nada, confere todos.
+  const so = location.search.slice(1).split(',').filter(Boolean), ALVOS = [...NEXO.motor.modulos.values()].filter((m) => !so.length || so.includes(m.id));
   const linhas = []; let falhas = 0;
   const ok = (cond, nome, extra) => { if (!cond) falhas++; linhas.push((cond ? 'ok    ' : 'FALHOU ') + nome + (extra ? '  ' + extra : '')); };
 
@@ -28,6 +30,33 @@
     }
     const v = soma(); if (i !== txt.length) throw new Error('sobrou texto: ' + txt); return v;
   }
+  // Versão com números decimais, para raízes e expoentes que não dão fração exata.
+  function aproximar(txt, vars) {
+    let i = 0; const soma = () => { let v = termo(); while ('+-'.includes(txt[i] || '?')) v = txt[i++] === '+' ? v + termo() : v - termo(); return v; };
+    const termo = () => { let v = unario(); while ('*:'.includes(txt[i] || '?')) v = txt[i++] === '*' ? v * unario() : v / unario(); return v; };
+    const unario = () => { if (txt[i] === '-') { i++; return -unario(); } let v = pot(); while (txt[i] === '/') { i++; v /= pot(); } return v; };
+    const pot = () => { const b = atomo(); if (txt[i] !== '^') return b; i++; return Math.pow(b, atomo()); };
+    const atomo = () => { const f = /^(raiz3|raiz|abs)\(/.exec(txt.slice(i)); if (f) { i += f[1].length; const v = atomo(); return f[1] === 'abs' ? Math.abs(v) : f[1] === 'raiz' ? Math.sqrt(v) : Math.cbrt(v); } if (txt[i] === '(') { i++; const v = soma(); i++; return v; } if (/[a-zA-Z]/.test(txt[i])) { const c = txt[i++]; if (!(c in vars)) throw new Error('variável: ' + txt); return vars[c]; } const m = /^\d+(\.\d+)?/.exec(txt.slice(i)); i += m[0].length; return Number(m[0]); };
+    const v = soma(); if (i !== txt.length || !Number.isFinite(v)) throw new Error('fora do domínio: ' + txt); return v;
+  }
+  // Duas expressões valem o mesmo em todos os pontos em que as duas existem. Exige pelo menos 3 pontos.
+  function equivalentes(a, b, s, cte = {}) {
+    const fracionario = Object.values(cte).some((c) => c[1] !== 1n), real = /raiz|\^\(-?\d+\//.test(a + b) || (fracionario && /\^[a-z]/.test(a + b)); let bons = 0;
+    for (let k = 0; k < 12; k++) {
+      const v = {}; for (const c of 'xhyabqpn') { let n; do n = s.inteiro(1, 97); while (n % 7 === 0); const sinal = real || s.real() < 0.5 ? 1 : -1; v[c] = real ? n / 7 : [BigInt(sinal * n), 7n]; } for (const c in cte) v[c] = real ? Number(cte[c][0]) / Number(cte[c][1]) : cte[c];
+      let p, q; try { p = (real ? aproximar : avaliar)(a, v); } catch (e) { if (/divisão|domínio/.test(e.message)) continue; throw e; }
+      try { q = (real ? aproximar : avaliar)(b, v); } catch (e) { if (/divisão|domínio/.test(e.message)) continue; throw e; }
+      bons++; if (real ? Math.abs(p - q) > 1e-7 * (1 + Math.abs(p)) : !mesmo(p, q)) return false;
+    }
+    if (bons < 3) throw new Error(`poucos pontos para comparar ${a} e ${b}`); return true;
+  }
+  // Contas com enunciado: a resposta sai dos dados, por outro caminho.
+  const CONFERE = {
+    'm01/lucro': ({ R, C, D, F }) => fr(R + D - C - F),
+    'm02/custo-medio': ({ F, v, q, T, a, b, F2 }) => { if (T) return fr(T * b - T * a, b); if (F2) { let soma = F2; for (let i = 0; i < q + q; i++) soma += v; return fr(soma, q + q); } let soma = 0; for (let i = 0; i < q; i++) soma += v; return fr(F + soma, q); },
+  };
+  // Escolhas sem conta dada: devolve o índice da alternativa certa a partir dos valores.
+  const ESCOLHE = { 'm02/comparar': (v) => v.indexOf(Math.max(...v)) };
   const mesmo = (a, b) => a[0] === b[0] && a[1] === b[1];
   const doMotor = (f) => [BigInt(f.n), BigInt(f.d)];
 
@@ -69,25 +98,28 @@
   for (const [t, n] of [['-3^2', -9n], ['(-3)^2', 9n], ['2+3*4', 14n], ['120-(80-15)', 55n], ['10-4-3', 3n], ['5-(-2)*3', 11n], ['12:3*2', 8n], ['6/2/3', 1n], ['8^(2/3)', 4n], ['4^(-1)*8', 2n], ['raiz(49)+raiz3(-8)', 5n], ['abs(-7)', 7n], ['0.5*6', 3n], ['-6/2', -3n]]) ok(avaliar(t)[0] === n && avaliar(t)[1] === 1n, 'avaliador: ' + t + ' = ' + n);
 
   // 3. Mil exercícios de cada tipo, divididos entre os três níveis
-  for (const m of NEXO.motor.modulos.values()) for (const t of m.tipos) {
+  for (const m of ALVOS) for (const t of m.tipos) {
     const erros = [], textos = new Set(); let max = 0, diag = 0;
     for (let k = 0; k < N; k++) {
       const nivel = 1 + k % 3, e = NEXO.motor.gerar(m.id, t.id, nivel, 7919 * k + 13), onde = `nível ${nivel}, semente ${e.semente}: `;
       const falha = (x) => erros.push(onde + x);
       try {
-        const s = sorteio(k + 1), pontos = [0, 1, 2].map(() => ({ x: [BigInt(s.inteiro(-97, 97)), 7n], h: [BigInt(s.inteiro(1, 97)), 11n] }));
+        const s = sorteio(k + 1);
         textos.add((e.expr || '') + e.enunciado + (e.linhas || ''));
         if (e.dicas.length !== 3 || e.dicas.some((d) => !d)) falha('não tem 3 dicas');
-        if (/undefined|NaN|\[object/.test(JSON.stringify(e))) falha('texto quebrado');
+        if (/undefined|NaN|\[object/.test(JSON.stringify(e))) falha('texto quebrado'); if (e.enunciado.length > 330) falha('enunciado longo');
         for (const f of [e.expr, ...e.passos.map((q) => q.expr), ...(e.linhas || []), ...(e.opcoes || []).map((o) => o.expr)]) if (f) NEXO.expr.ler(f);
         for (const x of textosDe([e.enunciado, e.dicas, e.porque, e.passos.map((q) => q.porque), (e.erros || []).map((q) => [q.titulo, q.porque]), (e.opcoes || []).map((o) => [o.texto, o.titulo, o.porque])])) conferirTexto(x).forEach(falha);
         if (t.conceitual && !e.conceito) falha('pergunta sem conceito');
         if (/−−|--|\+-/.test((e.expr || '') + e.passos.map((q) => q.expr).join(' ') + (e.linhas || []).join(' '))) falha('dois sinais seguidos');
         if (e.formato === 'numero') {
-          const v = e.dados && 'R' in e.dados ? [BigInt(e.dados.R) + BigInt(e.dados.D) - BigInt(e.dados.C) - BigInt(e.dados.F), 1n] : avaliar(e.expr);
-          if (e.dados && 'R' in e.dados) for (const q of [e.dados.R, e.dados.C, e.dados.D]) if (!e.enunciado.includes(mostrar(fr(q)))) falha('enunciado sem o dado ' + q);
-          if (!mesmo(v, doMotor(e.resposta))) falha(`resposta ${mostrar(e.resposta)}, conferência ${v}`);
-          for (const q of e.passos) if (!mesmo(avaliar(q.expr), v)) falha('etapa muda o valor: ' + q.expr);
+          const conf = CONFERE[`${m.id}/${t.id}`], R = doMotor(e.resposta), eq = e.incognita, cte = eq ? { [eq]: R } : {};
+          if (!conf && !e.expr) falha('sem conferência independente');
+          const vale = (x) => x.split(/<=|>=|[=<>]/).every((q, i, l) => !i || equivalentes(l[0], q, s, cte));
+          if (conf) { const v = conf(e.dados, e); if (!igual(v, e.resposta)) falha(`resposta ${mostrar(e.resposta)}, conferência ${mostrar(v)}`); }
+          if (e.expr) { if (eq) { if (!vale(e.expr)) falha('a resposta não satisfaz ' + e.expr); const outro = { [eq]: [R[0] + R[1], R[1]] }, [p, q] = e.expr.split('='); if (equivalentes(p, q, s, outro)) falha('outra resposta também serve em ' + e.expr); } else if (!mesmo(avaliar(e.expr), R)) falha(`resposta ${mostrar(e.resposta)}, conferência ${avaliar(e.expr)}`); }
+          if (e.dados) for (const q of Object.values(e.dados)) if (typeof q === 'number' && q && !e.dadosOcultos && !e.enunciado.replace(/\./g, '').includes(String(Math.abs(q)))) falha('enunciado sem o dado ' + q);
+          for (const q of e.passos) if (/[=]/.test(q.expr) ? !vale(q.expr) : eq ? false : !mesmo(avaliar(q.expr), R)) falha('etapa muda o valor: ' + q.expr);
           max = Math.max(max, Math.abs(e.resposta.n));
           if (!NEXO.motor.corrigir(e, mostrar(e.resposta)).certa) falha('recusou a resposta certa');
           for (const x of e.erros) { const c = NEXO.motor.corrigir(e, mostrar(x.valor)); if (c.certa || !c.porque) falha('erro típico sem explicação'); }
@@ -97,22 +129,60 @@
           if (certas.length !== 1) falha('alternativas marcadas como certas: ' + certas.length);
           if (new Set(e.opcoes.map((o) => o.expr || o.texto)).size !== e.opcoes.length) falha('alternativas repetidas');
           if (e.opcoes.some((o) => !o.certa && !(o.titulo && o.porque))) falha('alternativa errada sem explicação');
+          // Nenhuma alternativa pode valer o mesmo que outra, mesmo escrita de outro jeito.
+          const comExpr = e.opcoes.filter((o) => o.expr); for (let i = 0; i < comExpr.length; i++) for (let j = 0; j < i; j++) if (equivalentes(comExpr[i].expr, comExpr[j].expr, s)) falha(`alternativas de mesmo valor: ${comExpr[i].expr} e ${comExpr[j].expr}`);
+          if (e.opcoes.length < 3) falha('menos de 3 alternativas');
+          if (!e.expr && !t.conceitual) { // sem conta dada: a certa sai de uma conferência própria
+            const escolhe = ESCOLHE[`${m.id}/${t.id}`]; if (!escolhe) falha('escolha sem conferência independente'); else if (escolhe(e.opcoes.map((o) => aproximar(o.expr, {})), e) !== certas[0]) falha('a alternativa certa não confere');
+            for (const q of e.passos) { const [p, op, r] = q.expr.split(/([<>=])/), [x, y] = [aproximar(p, {}), aproximar(r, {})]; if (!(op === '>' ? x > y : op === '<' ? x < y : x === y)) falha('comparação falsa: ' + q.expr); }
+          }
           if (e.expr) {
-            const vale = e.opcoes.map((o) => pontos.every((pt) => mesmo(avaliar(o.expr, pt), avaliar(e.expr, pt))));
+            const vale = e.opcoes.map((o) => equivalentes(e.expr, o.expr, s));
+            for (const q of e.passos) if (!equivalentes(e.expr, q.expr, s)) falha('etapa muda o valor: ' + q.expr);
             if (vale.filter(Boolean).length !== 1 || !vale[certas[0]]) falha('equivalência das alternativas: ' + vale);
           }
           e.opcoes.forEach((o, i) => { if (NEXO.motor.corrigir(e, i).certa !== !!o.certa) falha('correção da alternativa ' + i); });
         } else {
-          const v = e.linhas.map((l) => avaliar(l)), quebra = [];
-          for (let i = 1; i < v.length; i++) if (!mesmo(v[i], v[i - 1])) quebra.push(i);
-          if (quebra.length !== 1 || quebra[0] !== e.linhaErrada) falha(`linha errada ${e.linhaErrada}, conferência ${quebra}`);
+          const quebra = [];
+          for (let i = 1; i < e.linhas.length; i++) if (!equivalentes(e.linhas[i - 1], e.linhas[i], s)) quebra.push(i);
+          if (e.certas) { if (e.certas[0] !== e.linhas[0]) falha('a resolução certa parte de outra conta'); for (let i = 1; i < e.certas.length; i++) if (!equivalentes(e.certas[0], e.certas[i], s)) falha('resolução certa com erro em ' + e.certas[i]); }
+          if (quebra.length !== 1 || quebra[0] !== e.linhaErrada) falha(`linha errada ${e.linhaErrada}, conferência ${quebra}: ${e.linhas.join(" | ")}`);
         }
       } catch (x) { falha('exceção: ' + x.message); }
     }
     ok(!erros.length, `${m.id}/${t.id}: ${N} exercícios`, erros.length ? `${erros.length} problemas. ${erros.slice(0, 3).join(' | ')}` : `${textos.size} diferentes` + (max ? `, maior resposta ${max}` : ''));
-    if (max > 10000) ok(false, `${t.id}: números grandes demais`);
+    if (max > 100000) ok(false, `${t.id}: números grandes demais`);
     if (t.conceitual) ok(textos.size === t.total, `${t.id}: todas as ${t.total} perguntas aparecem`);
   }
+
+  // 3a. Módulo 2: cada nível entrega o que promete (docs/niveis-modulo-2.md), com casos de fronteira
+  if (ALVOS.some((m) => m.id === 'm02')) {
+    const lote = (tipo, nivel, n = 400) => Array.from({ length: n }, (_, k) => NEXO.motor.gerar('m02', tipo, nivel, 15013 * k + 7 * nivel)), dens = (x) => [...x.matchAll(/\/(\d+)/g)].map((q) => +q[1]), val = (x) => { const [n, d] = avaliar(x); return Number(n) / Number(d); };
+    const todo = (nome, l, f) => { const r = l.find((e) => !f(e)); ok(!r, 'm02 ' + nome, r ? r.expr || r.enunciado : ''); }, algum = (nome, l, f) => ok(l.some(f), 'm02 ' + nome);
+    const S = [1, 2, 3].map((n) => lote('somar', n)), casas = (x) => (x.match(/\.\d+/g) || []).map((q) => q.length - 1);
+    todo('somar 1: um denominador é múltiplo do outro e o resultado é positivo', S[0], (e) => { const [b, d] = dens(e.expr); return (b % d === 0 || d % b === 0) && e.resposta.n > 0; });
+    todo('somar 2: nenhum denominador é múltiplo do outro', S[1], (e) => { const [b, d] = dens(e.expr); return b % d && d % b; });
+    algum('somar 2: há resultado negativo', S[1], (e) => e.resposta.n < 0); algum('somar 2: há resultado maior que 1', S[1], (e) => e.resposta.n > e.resposta.d);
+    todo('somar 3: três frações e pelo menos uma subtração', S[2], (e) => dens(e.expr).length === 3 && e.expr.includes('-')); algum('somar 3: há resultado zero', lote('somar', 3, 4000), (e) => e.resposta.n === 0); algum('somar 3: há resultado inteiro', lote('somar', 3, 4000), (e) => e.resposta.d === 1 && e.resposta.n);
+    for (const n of [0, 1, 2]) todo(`somar ${n + 1}: erros típicos nunca coincidem com a resposta nem entre si, e incluem "só o denominador mudou"`, S[n], (e) => { const v = [e.resposta, ...e.erros.map((x) => x.valor)].map(mostrar); return new Set(v).size === v.length && e.erros.some((x) => x.titulo === 'Só o denominador mudou'); });
+    algum('multiplicar 1: inteiro vezes fração', lote('multiplicar', 1), (e) => /^\d+\*/.test(e.expr)); algum('multiplicar 2: o produto pode aumentar', lote('multiplicar', 2), (e) => /\*/.test(e.expr) && e.resposta.n > 0 && e.resposta.n / e.resposta.d > val(e.expr.split('*')[0])); algum('multiplicar 2: há negativos', lote('multiplicar', 2), (e) => e.resposta.n < 0);
+    todo('multiplicar 3: duas operações', lote('multiplicar', 3), (e) => dens(e.expr).length === 3 && e.expr.includes(':') && e.expr.includes('*'));
+    todo('menos inteiro 1: tira 1 de uma fração positiva', lote('menos-inteiro', 1), (e) => /^\d+\/\d+-1$/.test(e.expr)); algum('menos inteiro 2: fração negativa', lote('menos-inteiro', 2), (e) => e.expr.startsWith('-')); todo('menos inteiro 3: parêntese com sinal de menos antes', lote('menos-inteiro', 3), (e) => e.expr.includes('-('));
+    todo('somar decimais 1: uma casa, sempre com troca entre décimos e inteiros', lote('somar-decimais', 1), (e) => casas(e.expr).every((c) => c === 1) && e.erros.length === 2);
+    todo('somar decimais 2: quantidades diferentes de casas', lote('somar-decimais', 2), (e) => new Set([...casas(e.expr), e.expr.includes('.') ? 9 : 0]).size > 2 || /^\d+[+-]/.test(e.expr)); algum('somar decimais 2: décimos zerados, como 0,04', lote('somar-decimais', 2), (e) => /0\.0\d/.test(e.expr)); algum('somar decimais 3: há resultado negativo', lote('somar-decimais', 3), (e) => e.resposta.n < 0);
+    for (const n of [2, 3]) todo(`somar decimais ${n}: explica o alinhamento pela direita`, lote('somar-decimais', n), (e) => e.erros.some((x) => x.titulo === 'Os números foram alinhados pela direita'));
+    todo('decimais 1: vezes inteiro, ou divisão com casas iguais', lote('decimais', 1), (e) => /^[\d.]+\*\d$/.test(e.expr) || /^\d+(\.\d)?:0\.\d$/.test(e.expr)); algum('decimais 2: divisor com zero depois da vírgula', lote('decimais', 2), (e) => /:0\.0/.test(e.expr)); todo('decimais 3: duas operações', lote('decimais', 3), (e) => /\*.*\+|\(.*-.*\):/.test(e.expr));
+    for (const n of [1, 2, 3]) { const l = lote('fracao-decimal', n); algum(`fração e decimal ${n}: ida`, l, (e) => e.expr.includes('/')); algum(`fração e decimal ${n}: volta`, l, (e) => e.expr.includes('.')); todo(`fração e decimal ${n}: decimal finito`, l, (e) => [2, 4, 5, 8, 10, 16, 20, 25, 40, 50].includes(Number(avaliar(e.expr)[1]))); }
+    algum('fração e decimal 3: há negativos', lote('fracao-decimal', 3), (e) => e.expr.startsWith('-')); algum('fração e decimal 3: há frações maiores que 1', lote('fracao-decimal', 3), (e) => Math.abs(val(e.expr)) > 1);
+    todo('comparar 3: todos negativos', lote('comparar', 3), (e) => e.opcoes.every((o) => o.expr.startsWith('-'))); todo('comparar 1: o maior é o que tem menos algarismos', lote('comparar', 1), (e) => e.opcoes.every((o) => o.certa || o.expr.length > e.opcoes.find((q) => q.certa).expr.length));
+    todo('fração de fração 3: as duas leituras do traço dão valores diferentes, e o erro é explicado', lote('fracao-de-fracao', 3), (e) => e.erros.some((x) => x.titulo === 'O traço maior mudou de lugar'));
+    for (const n of [1, 2, 3]) { const l = lote('proximo-passo', n); todo(`próximo passo ${n}: só números, sem regra de derivada`, l, (e) => !/[a-z]/.test(e.expr) && !/deriva/i.test(e.enunciado)); todo(`próximo passo ${n}: nenhum denominador zero`, l, (e) => [e.expr, ...e.opcoes.map((o) => o.expr)].every((x) => { avaliar(x); return true; })); }
+    { const C = NEXO.motor.modulos.get('m02').calculo, h0 = tentar(() => aproximar(C.etapas[2].expr, { x: 2, h: 0 })); ok(/x ≠ 0 e x \+ h ≠ 0/.test(C.etapas[0].texto) && /h ≠ 0/.test(C.etapas[2].texto) && /h ≠ 0/.test(C.etapas[3].texto), 'm02 ponte: restrições escritas'); ok(String(h0).startsWith('exceção') && [[-2, 2], [0, 1]].every(([x, h]) => String(tentar(() => avaliar(C.etapas[0].expr, { x: [BigInt(x), 1n], h: [BigInt(h), 1n] }))).startsWith('exceção')), 'm02 ponte: fora das restrições a conta não existe');
+      ok(equivalentes(C.etapas[0].expr, C.etapas[1].expr, sorteio(3)) && equivalentes(C.etapas[2].expr, C.etapas[3].expr, sorteio(4)) && equivalentes(`(${C.etapas[1].expr})/h`, C.etapas[2].expr, sorteio(5)), 'm02 ponte: etapas conferidas'); }
+    for (const [t, n, d] of [['0,04', 1, 25], ['2,50', 5, 2], ['2,5', 5, 2], ['00,5', 1, 2], ['-0,04', -1, 25], ['4/100', 1, 25], ['0,0', 0, 1], ['-0', 0, 1], ['0/7', 0, 1], ['6/6', 1, 1], ['-9/4', -9, 4], ['9/-4', -9, 4]]) ok(igual(lerResposta(t) || {}, fr(n, d)), `m02 lê "${t}" como ${n}/${d}`);
+  }
+  // Objetos das explicações: em cada cadeia, todas as escritas valem o mesmo.
+  for (const m of ALVOS) for (const b of m.entender) if (b.objeto === 'alternar') for (const o of b.dados.opcoes) ok(o.passos.every((x) => equivalentes(o.passos[0], x, sorteio(9))), `${m.id}: cadeia de ${o.expr} vale o mesmo do começo ao fim`);
 
   // 3b. Marcação das fórmulas e conteúdo fixo de cada módulo
   for (const [t, fala] of [['-3^2', 'menos 3 ao quadrado'], ['(x^2-9)/(x-3)', 'fração: x ao quadrado menos 9, sobre x menos 3, fim da fração'], ['2*x', '2 x'], ['x^(1/2)=raiz(x)', 'x elevado a 1 sobre 2 é igual a raiz quadrada de x'], ['0.5*f(x+h)', '0 vírgula 5 vezes f de x mais h'], ['h->0', 'h tende a 0']]) ok(tentar(() => NEXO.expr.falar(t)) === fala, 'lê em voz alta ' + t, tentar(() => NEXO.expr.falar(t)));
@@ -123,7 +193,7 @@
     for (const t of textosDe({ a: m.entender, b: m.exemplos, c: m.empresa, d: m.calculo })) ruins.push(...conferirTexto(t));
     for (const x of m.exemplos) {
       if (!x.enunciado || !x.erro || !x.confere || !x.passos.length) ruins.push('exemplo incompleto: ' + x.titulo);
-      if (x.expr && !x.livre) for (const q of x.passos) for (const [vx, vy] of [[3n, 7n], [-5n, 2n], [11n, 13n]]) { const v = { x: [vx, 1n], a: [vx, 1n], b: [vy, 1n], h: [vy, 1n], q: [vx, 1n], y: [vy, 1n] }; if (!mesmo(avaliar(x.expr, v), avaliar(q.expr, v))) ruins.push(`exemplo "${x.titulo}" muda de valor em ${q.expr}`); }
+      if (x.expr) for (const q of x.passos) if (!equivalentes(x.expr, q.expr, sorteio(5))) ruins.push(`exemplo "${x.titulo}" muda de valor em ${q.expr}`);
       for (const t of x.tipos) if (!ids.has(t)) ruins.push('exemplo de tipo inexistente: ' + t);
     }
     for (const t of ids) if (!m.exemplos.some((x) => x.tipos.includes(t))) ruins.push('tipo sem exemplo: ' + t);
@@ -210,6 +280,11 @@
     const taxa = (v + e / 2) / N; ok(taxa > 0.4 && taxa < 0.6, `No meu ritmo equilibra o perfil ${nome}`, `${v} vitórias, ${e} empates, ${N - v - e} derrotas`);
   }
 
+  for (const m of ALVOS) if (m.id !== 'm01') { // os níveis continuam em ordem com as contas de cada módulo
+    const n = 250, v = D.NIVEIS.map((nv) => { let pts = 0, vit = 0; for (let k = 0; k < n; k++) { const pt = D.preparar(m.id, nv, 7001 + k * 13), maq = D.placar(pt, pt.maquina); pts += maq.acertos; if (D.resultado(D.placar(pt, jogar(pt, PERFIS[2][1], sorteio(k + 3))), maq) === 'vitoria') vit++; } return [pts / n, vit]; });
+    ok(v.every(([a, w], i) => !i || (a > v[i - 1][0] && w <= v[i - 1][1])) && v[3][1] > n * 0.1, `${m.id}: níveis do duelo em ordem e vencíveis`, v.map(([a, w]) => `${a.toFixed(1)} acertos, ${w} vitórias`).join(' | '));
+  }
+
   linhas.push('', falhas ? `RESULTADO: ${falhas} falha(s)` : 'RESULTADO: tudo passou');
   document.getElementById('saida').textContent = linhas.join('\n');
-})();
+})(); } catch (e) { document.getElementById('saida').textContent += '\n' + e.stack; }

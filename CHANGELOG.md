@@ -5,6 +5,16 @@ Mudanças relevantes do projeto, da mais recente para a mais antiga.
 ## Não lançado
 
 ### 25/12/2026
+- Módulo 2 (frações e decimais), com 13 tipos de exercício em três níveis, exemplos resolvidos, objetos para mexer e ponte para Cálculo 1.
+- Módulo 2, ajustes da análise do Pull Request nº 7:
+  - Três tipos novos: somar e subtrair decimais, passar de fração para decimal e de volta, comparar frações e decimais.
+  - Níveis refeitos, descritos em `docs/niveis-modulo-2.md`.
+  - Ponte para Cálculo 1 só com contas de frações, com as restrições escritas. O treino usa números no lugar das letras.
+  - Entender ganha frações maiores que 1 e negativas na reta, multiplicação como mudança de escala e o traço maior.
+  - Alternativas que valem o mesmo que outra não aparecem mais juntas.
+  - Testes de fronteira por nível, de restrições da ponte e de alternativas equivalentes.
+- Duelo rápido com escolha do módulo das contas: `#/duelo/m02`, por exemplo.
+- Testes: a conferência das respostas aceita letras, raízes e expoentes fracionários; um caso de navegador por módulo (`python testes/navegador.py m02`) e lógica de um módulo só (`python testes/rodar_logica.py m02`).
 - Ajustes do módulo 1, itens A a F da revisão do Pull Request nº 3:
   - Domínio registrado por tipo e por dia: 6 dos 9 tipos, com pelo menos 3 tipos em cada um de 2 dias. Registros antigos, sem a data de cada tipo, não contam.
   - Relógio do treino: 5 acertos em Com calma, em pelo menos 3 tipos. Na empresa não substitui.

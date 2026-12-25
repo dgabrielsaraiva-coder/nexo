@@ -41,7 +41,7 @@
 
   function rota() {
     const [a, b] = location.hash.replace(/^#\/?/, '').split('/'), m = NEXO.motor.modulos.get(a);
-    if (a === 'duelo') return duelo.escolha();
+    if (a === 'duelo') return duelo.escolha(b);
     if (a === 'multiplayer') return multiplayer();
     if (a === 'ajustes') return ajustes();
     if (m && !b) return modulo.pagina(m);
