@@ -7,6 +7,6 @@ if not nav: sys.exit('Edge ou Chrome não encontrado.')
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
     r = subprocess.run([nav, '--headless=new', '--disable-gpu', f'--user-data-dir={t}', '--virtual-time-budget=60000', '--dump-dom', (aqui / 'logica.html').as_uri()], capture_output=True, timeout=110)
 m = re.search(r'<pre id="saida">(.*?)</pre>', r.stdout.decode('utf-8', 'replace'), re.S)
-txt = html.unescape(m.group(1)) if m else 'sem saída do navegador'
+txt = html.unescape(m.group(1)) if m else f'Sem saída do navegador (código {r.returncode}).\n' + r.stderr.decode('utf-8', 'replace')[-1500:]
 print(txt)
 sys.exit(0 if 'RESULTADO: tudo passou' in txt else 1)

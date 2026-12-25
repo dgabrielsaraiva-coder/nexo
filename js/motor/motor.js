@@ -33,6 +33,9 @@
     return e;
   }
 
+  // Só um índice explícito vale: 0 e "0" sim; vazio, nulo, espaços e "1.5" não.
+  const lerIndice = (r) => (Number.isInteger(r) ? r : typeof r === 'string' && /^\d+$/.test(r) ? Number(r) : -1);
+
   // Devolve {valida, certa, titulo, porque}. valida=false: não foi possível ler; não conta como erro.
   function corrigir(e, resposta) {
     if (e.formato === 'numero') {
@@ -42,13 +45,13 @@
       const x = e.erros.find((y) => igual(y.valor, v));
       return { valida: true, certa: false, titulo: x ? x.titulo : null, porque: x ? x.porque : null };
     }
-    const i = Number(resposta);
+    const i = lerIndice(resposta);
     if (e.formato === 'escolha') {
       const o = e.opcoes[i];
       if (!o) return { valida: false, certa: false };
       return { valida: true, certa: !!o.certa, titulo: o.titulo || null, porque: o.porque || null };
     }
-    if (!Number.isInteger(i) || i < 0 || i >= e.linhas.length) return { valida: false, certa: false };
+    if (i < 0 || i >= e.linhas.length) return { valida: false, certa: false };
     return { valida: true, certa: i === e.linhaErrada, titulo: e.titulo, porque: e.porque };
   }
 

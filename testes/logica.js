@@ -29,6 +29,31 @@
   for (const [t, n] of [['−3', -3], ['-3', -3], ['+3', 3], ['1.500', 1500], ['R$ 1.500,00', 1500], ['6/2', 3]]) ok(igual(lerResposta(t) || {}, fr(n)), 'lê "' + t + '" como ' + n);
   for (const t of ['', 'abc', '1/0', '1/2/3', '3x', '--3', ',']) ok(lerResposta(t) === null, 'recusa "' + t + '"');
 
+  const tentar = (f) => { try { return f(); } catch (e) { return 'exceção: ' + e.message; } };
+  // Frações enormes: reduz quando dá; quando não cabe com exatidão, recusa sem lançar exceção.
+  for (const [t, n, d] of [['999999999999999/999999999999999', 1, 1], ['0,00000001/0,00000002', 1, 2], ['123456789012345/0,5', 246913578024690, 1]]) { const r = tentar(() => lerResposta(t)); ok(r && r.n === n && r.d === d, 'fração grande ' + t, typeof r === 'string' ? r : ''); }
+  for (const t of ['999999999999999/0,000000000000001', '0,000000000000001/999999999999999', '0,00000000000001/99999999999999,9']) { const r = tentar(() => lerResposta(t)); ok(r === null, 'recusa sem exceção ' + t, typeof r === 'string' ? r : ''); }
+
+  // Respostas vazias ou fora do intervalo nunca contam, nem como certas nem como erradas.
+  for (const formato of ['numero', 'escolha', 'linha']) {
+    const m = NEXO.motor.modulos.get('m01'), tipo = m.tipos.find((x) => x.formato === formato);
+    let e, s = 0; do e = NEXO.motor.gerar('m01', tipo.id, 1, ++s); while (formato === 'escolha' && !e.opcoes[0].certa); // a primeira alternativa é a certa: o caso perigoso
+    const invalidas = ['', '  ', null, undefined, NaN, [], {}, true, 'abc', ...(formato === 'numero' ? ['1/0'] : [-1, 0.5, '1.5', 99, '99', '-1', '1e0', '0x1'])];
+    for (const v of invalidas) { const r = tentar(() => NEXO.motor.corrigir(e, v)); ok(r.valida === false && r.certa === false, `${formato}: resposta ${JSON.stringify(v)} (${typeof v}) não é válida`, typeof r === 'string' ? r : ''); }
+    if (formato === 'escolha') ok(NEXO.motor.corrigir(e, 0).certa && NEXO.motor.corrigir(e, '0').certa, 'escolha: 0 e "0" escolhem a primeira');
+  }
+  for (const [a, b, c, d] of [['m99', 'ordem', 1, 1], ['m01', 'nada', 1, 1]]) ok(String(tentar(() => NEXO.motor.gerar(a, b, c, d))).startsWith('exceção: tipo desconhecido'), `gerar recusa ${a}/${b}`);
+
+  // Relógio do duelo e histórico estragado
+  { const p = NEXO.duelo.preparar('m01', NEXO.duelo.NIVEIS[0], 7), certa = (i, tempo) => ({ tempo, resposta: mostrar(p.contas[i].resposta) });
+    ok(NEXO.duelo.placar(p, [certa(0, 40), certa(1, 50)]).acertos === 2, 'duelo: jogada exatamente no limite conta');
+    ok(NEXO.duelo.placar(p, [certa(0, 40), certa(1, 50.001)]).acertos === 1, 'duelo: jogada depois do limite não conta');
+    ok(NEXO.duelo.placar(p, []).acertos === 0, 'duelo: sem jogadas, zero');
+    const base = NEXO.duelo.noMeuRitmo([]); ok(base.ritmo === NEXO.duelo.NIVEIS[0].ritmo, 'No meu ritmo: histórico vazio começa como Calouro');
+    const ruim = [null, 3, {}, { tempo: 'x', segundos: 5, certa: true }, { tempo: 5, segundos: 0, certa: true }, { tempo: -1, segundos: 5 }, { tempo: NaN, segundos: 5 }, undefined, []];
+    const r1 = tentar(() => NEXO.duelo.noMeuRitmo(ruim)); ok(r1.ritmo === base.ritmo, 'No meu ritmo: histórico estragado é ignorado', typeof r1 === 'string' ? r1 : '');
+    const bom = Array(10).fill({ tempo: 5, segundos: 5, certa: true }), r2 = tentar(() => NEXO.duelo.noMeuRitmo(bom.concat(ruim))); ok(r2.ritmo === 1, 'No meu ritmo: usa só as entradas boas', typeof r2 === 'string' ? r2 : ''); }
+
   // 2. Avaliador conferido com valores conhecidos
   for (const [t, n] of [['-3^2', -9n], ['(-3)^2', 9n], ['2+3*4', 14n], ['120-(80-15)', 55n], ['10-4-3', 3n], ['5-(-2)*3', 11n]]) ok(avaliar(t)[0] === n, 'avaliador: ' + t + ' = ' + n);
 
