@@ -215,5 +215,21 @@
   NEXO.motor.registrar({
     id: 'm01', numero: 1, nome: 'Cálculo mental, sinais e ordem das operações', lugar: 'Cantina', trilha: 'base', exige: [],
     tipos: [somaSinais, produtoSinais, potenciaSinal, ordem, mental, proximo, acharErro, lucro, porque],
+    // Conteúdo das telas. Os objetos ficam em js/ui/objetos.js.
+    entender: [
+      { titulo: 'Tirar uma dívida faz o saldo subir', texto: 'O saldo soma ganhos e dívidas. Se uma dívida sai da lista, ela para de pesar, e o saldo sobe. Por isso subtrair um número negativo é o mesmo que somar.',
+        objeto: 'fichas', dados: { valores: [8, -5, -3, 4] }, experimente: 'Tire a dívida de 5 e veja para que lado o saldo anda.' },
+      { titulo: 'Um fator negativo inverte o lado', texto: 'Multiplicar por −1 leva o número para o outro lado do zero, à mesma distância. Dois fatores negativos invertem duas vezes, e o resultado volta ao lado de partida.',
+        objeto: 'fator', dados: { base: 3, min: -4, max: 4, inicial: 2 }, experimente: 'Leve o fator de 2 até −2. O que muda e o que continua igual?' },
+      { titulo: 'O expoente só alcança o que está encostado nele', texto: 'Sem parênteses, o expoente vale só para o número. Com parênteses, vale para tudo o que está dentro, inclusive o sinal.',
+        objeto: 'alternar', dados: { opcoes: [
+          { expr: '-3^2', passos: ['-3^2', '-(3*3)', '-9'], texto: 'O expoente está encostado no 3. O menos fica do lado de fora.' },
+          { expr: '(-3)^2', passos: ['(-3)^2', '(-3)*(-3)', '9'], texto: 'O expoente está encostado no parêntese. O menos entra na multiplicação duas vezes.' }] }, experimente: 'Compare as duas escritas e veja o que é multiplicado em cada uma.' },
+      { titulo: 'A multiplicação é uma soma resumida', texto: 'Em 2 + 3·4, o 3·4 quer dizer três grupos de quatro. O 2 não faz parte dos grupos. Por isso a multiplicação vem antes: primeiro se abre o que está resumido, depois se soma.',
+        objeto: 'grupos', dados: { soltas: 2, grupos: 3, tamanho: 4 }, experimente: 'Se você somasse 2 + 3 antes, quantos grupos de quatro apareceriam? Seriam cinco, e a conta só tem três.' },
+    ],
+    empresa: { texto: 'Lucro é o que entrou menos tudo o que saiu. Desconto diminui o custo. Frete e taxas aumentam. Os parênteses servem para juntar os custos antes de tirá-los da receita.', tipos: ['lucro'] },
+    calculo: { titulo: 'Tirar uma função inteira', expr: 'f(x+h)-f(x)',
+      texto: 'A derivada começa medindo quanto uma função mudou. Para isso, você subtrai f(x) inteira. O menos troca o sinal de cada parcela dela, como nos parênteses deste módulo. Esquecer isso é um erro de base que atrapalha a conta de derivada desde a primeira linha.', tipo: 'parenteses-passo', nivel: 2 },
   });
 })(globalThis.NEXO);
