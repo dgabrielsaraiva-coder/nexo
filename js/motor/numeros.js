@@ -42,6 +42,12 @@
     if (f.d === 1) return s + String(n).replace(/\B(?=(\d{3})+$)/g, '.');
     return s + n + '/' + f.d;
   }
+  // Fração na marcação das fórmulas: -3/4. Com decimal, 0.75, se a conta fechar.
+  function paraExpr(f, decimal) {
+    if (f.d === 1) return String(f.n);
+    if (decimal) for (let c = 1; c <= 6; c++) if (10 ** c % f.d === 0) { const v = String(Math.abs(f.n) * (10 ** c / f.d)).padStart(c + 1, '0'); return (f.n < 0 ? '-' : '') + v.slice(0, -c) + '.' + v.slice(-c); }
+    return f.n + '/' + f.d;
+  }
   const reais = (v) => (v < 0 ? '−' : '') + 'R$ ' + mostrar(fr(Math.abs(v)));
 
   // Gerador mulberry32: a mesma semente produz sempre a mesma partida.
@@ -64,5 +70,5 @@
     return { real, inteiro, um, embaralhar };
   }
 
-  NEXO.num = { mdc, fr, igual, lerResposta, mostrar, reais, sorteio };
+  NEXO.num = { mdc, fr, igual, lerResposta, mostrar, paraExpr, reais, sorteio };
 })(globalThis.NEXO);
