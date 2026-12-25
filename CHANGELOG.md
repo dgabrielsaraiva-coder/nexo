@@ -1,0 +1,11 @@
+# Changelog
+
+Mudanças relevantes do projeto, da mais recente para a mais antiga.
+
+## Não lançado
+
+### 25/12/2026
+- Motor único de exercícios: registro de módulos, geração por semente, correção com explicação do erro e leitura de respostas equivalentes (1/2, 2/4, 0,5 e 0.5).
+- Módulo 1 (cálculo mental, sinais e ordem das operações): 9 tipos de exercício em três níveis. Ainda sem telas.
+- Duelo rápido: regras, quatro níveis e opção "No meu ritmo". Ainda sem telas.
+- Testes de lógica: 1.000 exercícios por tipo e 1.000 partidas por nível. Para rodar: `python testes/rodar_logica.py`.
