@@ -1,7 +1,7 @@
 // Módulo 1: cálculo mental, sinais e ordem das operações.
-(function (CA) {
+(function (NEXO) {
   'use strict';
-  const { reais } = CA.num;
+  const { reais } = NEXO.num;
   const p = (n) => (n < 0 ? '(' + n + ')' : String(n)); // negativo no meio da conta vai entre parênteses
   const naoZero = (s, a, b) => { let v; do v = s.inteiro(a, b); while (v === 0); return v; };
   const faixa = (nivel, a, b, c) => [a, b, c][nivel - 1];
@@ -212,8 +212,8 @@
     },
   };
 
-  CA.motor.registrar({
+  NEXO.motor.registrar({
     id: 'm01', numero: 1, nome: 'Cálculo mental, sinais e ordem das operações', lugar: 'Cantina', trilha: 'base', exige: [],
     tipos: [somaSinais, produtoSinais, potenciaSinal, ordem, mental, proximo, acharErro, lucro, porque],
   });
-})(globalThis.CA);
+})(globalThis.NEXO);

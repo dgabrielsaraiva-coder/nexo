@@ -1,5 +1,5 @@
 // Frações exatas, leitura de respostas digitadas, formatação e sorteio com semente.
-(function (CA) {
+(function (NEXO) {
   'use strict';
   const mdc = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
 
@@ -62,5 +62,5 @@
     return { real, inteiro, um, embaralhar };
   }
 
-  CA.num = { mdc, fr, igual, lerResposta, mostrar, reais, sorteio };
-})(globalThis.CA);
+  NEXO.num = { mdc, fr, igual, lerResposta, mostrar, reais, sorteio };
+})(globalThis.NEXO);

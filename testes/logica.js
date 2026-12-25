@@ -2,7 +2,7 @@
 // e calcula o valor por conta própria, com frações exatas e x e h sorteados.
 (function () {
   'use strict';
-  const { fr, igual, lerResposta, mostrar, sorteio } = CA.num, N = 1000;
+  const { fr, igual, lerResposta, mostrar, sorteio } = NEXO.num, N = 1000;
   const linhas = []; let falhas = 0;
   const ok = (cond, nome, extra) => { if (!cond) falhas++; linhas.push((cond ? 'ok    ' : 'FALHOU ') + nome + (extra ? '  ' + extra : '')); };
 
@@ -33,10 +33,10 @@
   for (const [t, n] of [['-3^2', -9n], ['(-3)^2', 9n], ['2+3*4', 14n], ['120-(80-15)', 55n], ['10-4-3', 3n], ['5-(-2)*3', 11n]]) ok(avaliar(t)[0] === n, 'avaliador: ' + t + ' = ' + n);
 
   // 3. Mil exercícios de cada tipo, divididos entre os três níveis
-  for (const m of CA.motor.modulos.values()) for (const t of m.tipos) {
+  for (const m of NEXO.motor.modulos.values()) for (const t of m.tipos) {
     const erros = [], textos = new Set(); let max = 0, diag = 0;
     for (let k = 0; k < N; k++) {
-      const nivel = 1 + k % 3, e = CA.motor.gerar(m.id, t.id, nivel, 7919 * k + 13), onde = `nível ${nivel}, semente ${e.semente}: `;
+      const nivel = 1 + k % 3, e = NEXO.motor.gerar(m.id, t.id, nivel, 7919 * k + 13), onde = `nível ${nivel}, semente ${e.semente}: `;
       const falha = (x) => erros.push(onde + x);
       try {
         const s = sorteio(k + 1), pontos = [0, 1, 2].map(() => ({ x: [BigInt(s.inteiro(-97, 97)), 7n], h: [BigInt(s.inteiro(1, 97)), 11n] }));
@@ -50,8 +50,8 @@
           if (!mesmo(v, doMotor(e.resposta))) falha(`resposta ${mostrar(e.resposta)}, conferência ${v}`);
           for (const q of e.passos) if (!mesmo(avaliar(q.expr), v)) falha('etapa muda o valor: ' + q.expr);
           max = Math.max(max, Math.abs(e.resposta.n));
-          if (!CA.motor.corrigir(e, mostrar(e.resposta)).certa) falha('recusou a resposta certa');
-          for (const x of e.erros) { const c = CA.motor.corrigir(e, mostrar(x.valor)); if (c.certa || !c.porque) falha('erro típico sem explicação'); }
+          if (!NEXO.motor.corrigir(e, mostrar(e.resposta)).certa) falha('recusou a resposta certa');
+          for (const x of e.erros) { const c = NEXO.motor.corrigir(e, mostrar(x.valor)); if (c.certa || !c.porque) falha('erro típico sem explicação'); }
           if (!e.erros.length) falha('nenhum erro típico'); diag += e.erros.length;
         } else if (e.formato === 'escolha') {
           const certas = e.opcoes.map((o, i) => (o.certa ? i : -1)).filter((i) => i >= 0);
@@ -62,7 +62,7 @@
             const vale = e.opcoes.map((o) => pontos.every((pt) => mesmo(avaliar(o.expr, pt), avaliar(e.expr, pt))));
             if (vale.filter(Boolean).length !== 1 || !vale[certas[0]]) falha('equivalência das alternativas: ' + vale);
           }
-          e.opcoes.forEach((o, i) => { if (CA.motor.corrigir(e, i).certa !== !!o.certa) falha('correção da alternativa ' + i); });
+          e.opcoes.forEach((o, i) => { if (NEXO.motor.corrigir(e, i).certa !== !!o.certa) falha('correção da alternativa ' + i); });
         } else {
           const v = e.linhas.map((l) => avaliar(l)), quebra = [];
           for (let i = 1; i < v.length; i++) if (!mesmo(v[i], v[i - 1])) quebra.push(i);
@@ -76,7 +76,7 @@
   }
 
   // 4. Duelo rápido
-  const D = CA.duelo, jogar = (pt, perfil, s) => pt.contas.map((e) => ({ tempo: Math.max(1.5, e.segundos * perfil.ritmo * (0.7 + 0.6 * s.real())), resposta: s.real() < perfil.acerto ? mostrar(e.resposta) : 'x' }));
+  const D = NEXO.duelo, jogar = (pt, perfil, s) => pt.contas.map((e) => ({ tempo: Math.max(1.5, e.segundos * perfil.ritmo * (0.7 + 0.6 * s.real())), resposta: s.real() < perfil.acerto ? mostrar(e.resposta) : 'x' }));
   const PERFIS = [['iniciante', { ritmo: 1.4, acerto: 0.72 }], ['intermediário', { ritmo: 0.95, acerto: 0.85 }], ['avançado', { ritmo: 0.62, acerto: 0.96 }]];
   const medias = [];
   for (const nv of D.NIVEIS) {

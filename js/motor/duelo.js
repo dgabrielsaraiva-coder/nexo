@@ -1,6 +1,6 @@
 // Duelo rápido: a mesma sequência de contas e o mesmo relógio para os dois lados.
 // Cada lado avança no próprio ritmo. Acerto vale 1, erro vale 0, e vence quem acertar mais.
-(function (CA) {
+(function (NEXO) {
   'use strict';
   const DURACAO = 90;
   // ritmo: multiplica o tempo previsto de cada conta. acerto: chance de acertar cada uma.
@@ -24,14 +24,14 @@
 
   // Tudo o que a máquina vai fazer fica decidido aqui, antes do início. O objeto é congelado.
   function preparar(idModulo, nivel, semente) {
-    const s = CA.num.sorteio(semente), tipos = CA.motor.modulos.get(idModulo).tipos.filter((t) => t.rapido);
+    const s = NEXO.num.sorteio(semente), tipos = NEXO.motor.modulos.get(idModulo).tipos.filter((t) => t.rapido);
     const contas = [], maquina = [];
     for (let i = 0; i < 80; i++) {
-      const e = CA.motor.gerar(idModulo, s.um(tipos).id, nivel.dificuldade, s.inteiro(1, 2 ** 31));
+      const e = NEXO.motor.gerar(idModulo, s.um(tipos).id, nivel.dificuldade, s.inteiro(1, 2 ** 31));
       contas.push(e);
       const tempo = Math.max(1.5, e.segundos * nivel.ritmo * (0.7 + 0.6 * s.real())), certa = s.real() < nivel.acerto;
-      const errada = e.erros.length ? s.um(e.erros).valor : CA.num.fr(e.resposta.n + e.resposta.d, e.resposta.d);
-      maquina.push(Object.freeze({ tempo, resposta: CA.num.mostrar(certa ? e.resposta : errada) }));
+      const errada = e.erros.length ? s.um(e.erros).valor : NEXO.num.fr(e.resposta.n + e.resposta.d, e.resposta.d);
+      maquina.push(Object.freeze({ tempo, resposta: NEXO.num.mostrar(certa ? e.resposta : errada) }));
     }
     return Object.freeze({ nivel: Object.freeze({ ...nivel }), duracao: DURACAO, contas: Object.freeze(contas), maquina: Object.freeze(maquina) });
   }
@@ -43,7 +43,7 @@
     for (let i = 0; i < jogadas.length && i < partida.contas.length; i++) {
       relogio += jogadas[i].tempo;
       if (relogio > ate) break;
-      const certa = CA.motor.corrigir(partida.contas[i], jogadas[i].resposta).certa;
+      const certa = NEXO.motor.corrigir(partida.contas[i], jogadas[i].resposta).certa;
       feitas++; if (certa) acertos++;
       detalhe.push({ tipo: partida.contas[i].tipo, certa, tempo: jogadas[i].tempo });
     }
@@ -51,5 +51,5 @@
   }
   const resultado = (a, b) => (a.acertos > b.acertos ? 'vitoria' : a.acertos < b.acertos ? 'derrota' : 'empate');
 
-  CA.duelo = { NIVEIS, DURACAO, noMeuRitmo, preparar, placar, resultado };
-})(globalThis.CA);
+  NEXO.duelo = { NIVEIS, DURACAO, noMeuRitmo, preparar, placar, resultado };
+})(globalThis.NEXO);

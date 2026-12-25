@@ -6,9 +6,9 @@
 //   formato 'linha'   -> linhas [expr], linhaErrada (índice), titulo, porque
 //   comuns: enunciado, expr, dicas (3), passos [{expr, porque}], rapido, segundos, dados
 // As fórmulas (expr) usam marcação simples: + - * ^ e parênteses. A tela troca os sinais ao exibir.
-(function (CA) {
+(function (NEXO) {
   'use strict';
-  const { fr, igual, lerResposta, sorteio } = CA.num;
+  const { fr, igual, lerResposta, sorteio } = NEXO.num;
   const modulos = new Map();
 
   function registrar(m) {
@@ -52,5 +52,5 @@
     return { valida: true, certa: i === e.linhaErrada, titulo: e.titulo, porque: e.porque };
   }
 
-  CA.motor = { registrar, gerar, corrigir, modulos };
-})(globalThis.CA);
+  NEXO.motor = { registrar, gerar, corrigir, modulos };
+})(globalThis.NEXO);
