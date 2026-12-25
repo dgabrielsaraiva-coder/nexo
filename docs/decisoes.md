@@ -20,6 +20,7 @@ O Git é a fonte das informações do projeto. Para retomar o trabalho, leia nes
   - Alunos espalhados em volta do campus, não concentrados no centro. Campo em frente à piscina, com um gol virado para ela. Horta em pneus na beirada. Poucos bancos, nos pontos do modelo.
   - Proposta do Claude, a validar: os alunos de cada lugar aparecem quando o módulo é dominado, e o celular mostra menos gente.
   - Não citar a instituição que inspirou o campus nem publicar fotos dela, salvo pedido do responsável.
+- **Uma conversa por etapa:** ao encerrar uma etapa, o Claude atualiza o "Estado atual", avisa o responsável e pede a abertura automática de uma conversa nova para a etapa seguinte. A conversa nova começa por este arquivo, sem reler as anteriores. O ChatGPT também usa este arquivo como ponto de partida.
 - **Ritmo de trabalho:** pausa ao fim de cada etapa, até o responsável responder. Antes de testes pesados, medir processador e memória. Rodar os casos de `testes/navegador.py` um por vez.
 - **Critérios técnicos do Claude, a validar:** módulo dominado com acerto de primeira e sem dica em 6 dos 9 tipos, em 2 dias diferentes; relógio do treino só depois de 5 acertos assim.
 - **Nome:** NEXO, com o subtítulo Matemática Universitária. Ressalvas conhecidas: existe o Nexo Jornal, e o registro no INPI não foi consultado.
