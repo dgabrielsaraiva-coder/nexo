@@ -2,7 +2,6 @@
 :root {
   --bg: #fff; --pan: #f4f6fb; --ink: #14213f; --txt: #0e1830; --mut: #526079; --lin: #c9d1de; --campo: #77839b;
   --acc: #2348e0; --acct: #fff; --hl: #e8edfd; --grade: #e1e6ee; --baixo: #97a3b8;
-  --topo: #eef1f5; --esq: #c3cbd8; --dir: #8b98ad; --vidro: #2348e0; --copa: #4c7a5d;
   --erro: #b3261e; --erro-bg: #fdeeee; --ok: #1c6843; --ok-bg: #e9f5ee; --ela: #8a5a00;
   --texto: Geist, "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   --mat: "STIX Two Text", Cambria, "Times New Roman", serif;
@@ -11,13 +10,11 @@
 @media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) {
   --bg: #0d1424; --pan: #141d33; --ink: #c9d5ee; --txt: #f1f4fa; --mut: #aab6cd; --lin: #2f3b58; --campo: #7e8cab;
   --acc: #8ea6ff; --acct: #0a1230; --hl: #1c2848; --grade: #222d45; --baixo: #65738f;
-  --topo: #dfe5ef; --esq: #8d9ab2; --dir: #5a6883; --vidro: #ffd98a; --copa: #4f8a68;
   --erro: #ff9a90; --erro-bg: #33202a; --ok: #7fdcc0; --ok-bg: #16302f; --ela: #ffd98a; color-scheme: dark;
 } }
 :root[data-tema="escuro"] {
   --bg: #0d1424; --pan: #141d33; --ink: #c9d5ee; --txt: #f1f4fa; --mut: #aab6cd; --lin: #2f3b58; --campo: #7e8cab;
   --acc: #8ea6ff; --acct: #0a1230; --hl: #1c2848; --grade: #222d45; --baixo: #65738f;
-  --topo: #dfe5ef; --esq: #8d9ab2; --dir: #5a6883; --vidro: #ffd98a; --copa: #4f8a68;
   --erro: #ff9a90; --erro-bg: #33202a; --ok: #7fdcc0; --ok-bg: #16302f; --ela: #ffd98a; color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -57,14 +54,6 @@ small { font-size: 14px; color: var(--mut); }
 .principal { display: flex; gap: 24px; align-items: start; } .principal a { display: flex; align-items: center; min-height: 44px; font-size: 16px; font-weight: 500; }
 .campus { grid-column: 1 / 3; width: 100%; max-height: calc(100vh - 220px); min-height: 300px; align-self: center; }
 .legenda { max-width: 340px; font-size: 15px; color: var(--mut); }
-.campus path { stroke-linejoin: round; } .grade { stroke: var(--grade); stroke-width: 1.2; fill: none; } .rua { fill: var(--hl); stroke: var(--lin); }
-.tronco { stroke: var(--ink); stroke-width: 1.4; } .copa { fill: var(--copa); }
-.predio path { stroke: var(--baixo); stroke-width: 1; fill: var(--bg); } .predio .vidro { fill: none; stroke-width: .8; } .predio .risco { fill: none; }
-.predio.estudo path, .predio.dominado path { stroke: var(--ink); stroke-width: 1.3; } .predio.estudo .esq { fill: var(--pan); } .predio.estudo .dir { fill: var(--hl); } .predio.estudo .vidro { fill: none; }
-.predio.dominado .topo { fill: var(--topo); } .predio.dominado .esq { fill: var(--esq); } .predio.dominado .dir { fill: var(--dir); } .predio.dominado .vidro { fill: var(--vidro); }
-.predio.aberto { cursor: pointer; }
-.pino circle { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; } .pino text { font: 700 13px var(--texto); fill: var(--txt); } .pino { pointer-events: none; }
-.pino.atual { background: none; } .pino.atual circle { fill: var(--acc); stroke: var(--acc); } .pino.atual text { fill: var(--acct); }
 
 /* Páginas */
 .topo { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; min-height: 64px; padding: 8px 32px; border-bottom: 1px solid var(--lin); font-size: 15px; }
@@ -113,13 +102,13 @@ small { font-size: 14px; color: var(--mut); }
 .duelo { min-height: 100vh; display: flex; flex-direction: column; } .relogio { font-size: 30px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
 .arena { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 460px); } .placar { padding: 28px 32px; display: flex; flex-direction: column; gap: 18px; } .mesa { padding: 28px 32px; background: var(--pan); border-left: 1px solid var(--lin); display: flex; flex-direction: column; gap: 18px; } .mesa .tecla { background: var(--bg); }
 .torcida { display: flex; align-items: center; gap: 16px; } .torcida .noves { width: 96px; } .fala { font-size: 18px; } .rodape-mesa { display: flex; align-items: center; justify-content: space-between; min-height: 48px; } .rodape-mesa > :last-child { margin-left: auto; } .contagem { font-size: 96px; font-weight: 700; text-align: center; }
-.grafico { width: 100%; height: auto; } .grafico text { font: 14px var(--texto); fill: var(--mut); } .grafico .nome { font-size: 16px; font-weight: 700; fill: var(--txt); } .linha-eu { fill: none; stroke: var(--acc); stroke-width: 4.5; stroke-linejoin: round; } .linha-ela { fill: none; stroke: var(--ela); stroke-width: 3; stroke-dasharray: 9 6; } .linha-eu.fim { fill: var(--acc); stroke: none; } .linha-ela.fim { fill: var(--ela); stroke: none; }
+.grafico { width: 100%; height: auto; } .grade { stroke: var(--grade); stroke-width: 1.2; fill: none; } .grafico text { font: 14px var(--texto); fill: var(--mut); } .grafico .nome { font-size: 16px; font-weight: 700; fill: var(--txt); } .linha-eu { fill: none; stroke: var(--acc); stroke-width: 4.5; stroke-linejoin: round; } .linha-ela { fill: none; stroke: var(--ela); stroke-width: 3; stroke-dasharray: 9 6; } .linha-eu.fim { fill: var(--acc); stroke: none; } .linha-ela.fim { fill: var(--ela); stroke: none; }
 .tabela { width: 100%; margin-top: 10px; border-collapse: collapse; } .tabela th, .tabela td { padding: 10px 6px; border-bottom: 1px solid var(--lin); text-align: left; font-weight: 500; } .tabela td, .tabela th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; } .tabela thead { font-size: 15px; color: var(--mut); }
 fieldset { border: 1px solid var(--lin); border-radius: 6px; padding: 8px 16px 12px; } legend { font-weight: 650; padding: 0 6px; } .radio { display: flex; align-items: center; gap: 10px; min-height: 44px; } .radio input { width: 20px; height: 20px; accent-color: var(--acc); }
 
 @media (max-width: 980px) {
   .inicio { display: flex; flex-direction: column; } .marca { border: 0; padding: 18px 16px 0; } .marca > p { display: none; } .logo { height: 38px; }
-  .mapa { padding: 12px 16px 8px; display: flex; flex-direction: column; } .principal { order: 3; justify-content: space-between; } .indicador { order: 2; display: flex; justify-content: space-between; align-items: baseline; } .indicador { gap: 12px; font-size: 16px; } .indicador span { font-size: 19px; font-weight: 700; letter-spacing: 0; } .pino circle { r: 21px; } .pino text { font-size: 23px; transform: translateY(3px); } .legenda { display: none; } .campus { min-height: 0; max-height: 46vh; }
+  .mapa { padding: 12px 16px 8px; display: flex; flex-direction: column; } .principal { order: 3; justify-content: space-between; } .indicador { order: 2; display: flex; justify-content: space-between; align-items: baseline; } .indicador { gap: 12px; font-size: 16px; } .indicador span { font-size: 19px; font-weight: 700; letter-spacing: 0; } .legenda { display: none; } .campus { min-height: 0; max-height: 46vh; }
   .lista-modulos { border: 0; padding: 0 16px 0; } .lista-modulos li > * { min-height: 47px; } .seguir { position: sticky; bottom: 0; margin: 0 -16px; padding: 10px 16px; background: var(--bg); border-top: 1px solid var(--lin); }
   .arena { display: flex; flex-direction: column; } .placar { padding: 8px 16px; gap: 4px; } .mesa { flex: 1; border: 0; border-top: 1px solid var(--lin); padding: 12px 16px; gap: 10px; } .duelo .grafico { max-height: 21vh; } .torcida .noves { width: 44px; } .fala { font-size: 15px; } .mesa .conta { padding: 8px 0; } .contagem { font-size: 72px; }
 }
@@ -133,4 +122,4 @@ fieldset { border: 1px solid var(--lin); border-radius: 6px; padding: 8px 16px 1
   .duelo .torcida { display: none; } .duelo .grafico { max-height: 24vh; } .duelo .grafico text, .duelo .grafico .nome { font-size: 26px; } .duelo .placar { padding-block: 4px; } .mesa { padding-block: 8px; gap: 6px; } .mesa .enunciado { font-size: 16px; } .mesa .conta { padding: 2px 0; font-size: 24px; } .mesa .resposta label { position: absolute; clip-path: inset(50%); }
   .mesa .teclado { margin: 0; gap: 5px; } .mesa .tecla { min-height: 44px; }
 }
-@media (prefers-reduced-motion: no-preference) { .ponto { transition: transform .35s ease-out; } .alca { transition: none; } .predio path { transition: fill .4s; } }
+@media (prefers-reduced-motion: no-preference) { .ponto { transition: transform .35s ease-out; } .alca { transition: none; } }

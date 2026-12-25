@@ -1,12 +1,15 @@
-"""Percorre o NEXO no navegador como uma pessoa faria. Uso: python testes/navegador.py [cel-claro cel-escuro pc-claro pc-escuro limites]
+"""Percorre o NEXO no navegador como uma pessoa faria. Uso: python testes/navegador.py [cel-claro cel-escuro pc-claro pc-escuro limites campus]
 Precisa do Playwright (pip install playwright) e do Edge. As capturas ficam em testes/capturas."""
 import pathlib, subprocess, sys
 sys.stdout.reconfigure(encoding='utf-8')
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 URL, FOTOS = (RAIZ / 'index.html').as_uri(), RAIZ / 'testes' / 'capturas'
-TODOS = ['cel-claro', 'cel-escuro', 'pc-claro', 'pc-escuro', 'limites']
+TODOS = ['cel-claro', 'cel-escuro', 'pc-claro', 'pc-escuro', 'limites', 'campus']
 ROTAS = ['', 'multiplayer', 'ajustes', 'm01', 'm01/entender', 'm01/calma', 'm01/desafio', 'm01/empresa', 'm01/calculo', 'm01/treino', 'duelo']
 CERTA = "() => { const e = NEXO.app.atual; return { f: e.formato, r: e.resposta && NEXO.num.mostrar(e.resposta), i: e.formato === 'escolha' ? e.opcoes.findIndex(o => o.certa) : e.linhaErrada, n: e.formato === 'escolha' ? e.opcoes.length : (e.linhas || []).length, erro: e.erros && e.erros[0] && NEXO.num.mostrar(e.erros[0].valor), t: e.tipo }; }"
+# Desenha o campus com os módulos dados como dominados, sem mexer no progresso.
+CAMPUS = "(ns) => { const e = {}; for (let i = 1; i <= 12; i++) e[i] = ns.includes(i) ? 'dominado' : 'novo'; document.querySelector('.campus').replaceWith(NEXO.ui.campus(e, 1, (n) => { window.clicado = n; })); }"
+VISIVEIS = "(s) => [...document.querySelectorAll(s)].filter((e) => e.getClientRects().length).length"
 SOBRA = "() => document.documentElement.scrollWidth - document.documentElement.clientWidth"
 # Contraste dos textos visíveis contra o fundo sólido mais próximo (4,5:1; 3:1 para texto grande).
 CONTRASTE = """() => { const lum = c => { const v = c.map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
@@ -34,6 +37,7 @@ def rodar(caso):
         def ir(g, r):
             g.goto('about:blank'); g.goto(URL + '#/' + r); g.wait_for_selector('h1')
         def responder(g, valor, cel):
+            valor = valor.replace('.', '')  # o teclado do jogo não tem o ponto de milhar
             if cel:
                 for t in valor: g.click(f'.teclado .tecla:text-is("{t}")')
             else: g.fill('#resposta', valor)
@@ -43,7 +47,7 @@ def rodar(caso):
                 if errar and e['erro']:
                     responder(g, e['erro'], cel); g.click('.resposta .btn'); ok(g.locator('.retorno.errado p').first.inner_text() != '', 'erro sem explicação')
                     g.fill('#resposta', '')
-                responder(g, e['r'].replace('.', ''), cel); g.click('.resposta .btn')
+                responder(g, e['r'], cel); g.click('.resposta .btn')
             else:
                 if errar:
                     outro = next(i for i in range(1 if e['f'] == 'linha' else 0, e['n']) if i != e['i'])
@@ -60,7 +64,27 @@ def rodar(caso):
                 ok(g.evaluate(SOBRA) <= 0, f'sobra lateral em {vistos[-1]}'); g.click('text=Continuar')
             ok(g.locator('.placar-final').count() == 1, 'etapa não terminou'); return vistos
 
-        if caso != 'limites':
+        if caso == 'campus':
+            # Campus vazio, no meio e completo, de dia e de noite; gente por módulo, clique e movimento reduzido
+            gente = {}
+            for cel in (True, False):
+                for escuro in (False, True):
+                    g = pagina(cel, escuro, reduced_motion='no-preference'); ir(g, ''); nome = f"campus-{'cel' if cel else 'pc'}-{'noite' if escuro else 'dia'}"
+                    for ns in ([], [1, 2, 3, 4, 5], list(range(1, 13))):
+                        g.evaluate(CAMPUS, ns); q = len(ns); ok(g.locator('.predio').count() == 12 and g.locator('.pino').count() == 12, f'{nome}: 12 lugares'); ok(g.locator('.predio.dominado').count() == q, f'{nome}: {q} dominados')
+                        ok((g.evaluate(VISIVEIS, '.poste') > 0) == (escuro and q > 0), f'{nome}: postes com {q}'); ok((g.evaluate(VISIVEIS, '.gente') > 0) == (q > 0), f'{nome}: gente com {q}')
+                        ok(not g.evaluate("[...document.querySelectorAll('.campus *')].some((e) => /NaN|undefined/.test(e.outerHTML.split('>')[0]))"), f'{nome}: desenho com número inválido')
+                        ok(not g.evaluate("[...document.querySelectorAll('.campus [style*=\"var(\"]')].filter((e) => { const v = e.getAttribute('style').match(/var\\((--[\\w-]+)/)[1]; return !getComputedStyle(e).getPropertyValue(v).trim(); }).map((e) => e.getAttribute('style'))"), f'{nome}: cor sem definição')
+                        fora = g.evaluate("() => { const c = [...document.querySelectorAll('.pino circle')].map((e) => e.getBoundingClientRect()); return c.some((a, i) => c.some((b, j) => i < j && Math.hypot(a.x - b.x, a.y - b.y) < a.width)); }"); ok(not fora, f'{nome}: números encostados')
+                        ok(g.evaluate(SOBRA) <= 0, f'{nome}: sobra lateral'); g.screenshot(path=str(FOTOS / f'{nome}-{q}.png'))
+                    gente[cel] = g.evaluate(VISIVEIS, '.gente'); ok(g.evaluate("getComputedStyle(document.querySelector('.move')).animationName") != 'none', f'{nome}: sem movimento')
+                    for n in range(1, 13): g.evaluate("(n) => { window.clicado = 0; document.querySelector(`.predio[data-n=\"${n}\"] path`).dispatchEvent(new MouseEvent('click', { bubbles: true })); }", n); ok(g.evaluate('clicado') == n, f'{nome}: clique no lugar {n}')
+                    g.emulate_media(reduced_motion='reduce'); ok(g.evaluate("[...document.querySelectorAll('.campus *')].every((e) => getComputedStyle(e).animationName === 'none')"), f'{nome}: movimento apesar da preferência')
+                    g.context.close()
+            ok(0 < gente[True] < gente[False], f'celular deveria mostrar menos gente: {gente}')
+            # O tema escolhido nos ajustes vale mais que o do aparelho
+            g = pagina(False, True); ir(g, 'ajustes'); g.check('input[value=claro]'); g.evaluate("location.hash = '#/'"); g.wait_for_selector('.campus'); g.evaluate(CAMPUS, [1]); ok(g.evaluate(VISIVEIS, '.poste') == 0, 'tema claro com campus de noite')
+        elif caso != 'limites':
             cel, escuro = caso.startswith('cel'), caso.endswith('escuro'); g = pagina(cel, escuro)
             g.clock.install(); ir(g, '')
             ok(g.title() == 'NEXO Matemática Universitária', 'título'); g.screenshot(path=str(FOTOS / f'{caso}-inicio.png'))
@@ -76,7 +100,7 @@ def rodar(caso):
             # Treino antes de "Com calma": sem relógio
             ir(g, 'm01/treino'); ok('sem relógio' in g.inner_text('main'), 'treino deveria começar sem relógio'); g.click('text=Começar')
             for k in range(15):
-                e = g.evaluate(CERTA); responder(g, (e['erro'] if k == 2 and e['erro'] else e['r']).replace('.', ''), cel); g.click('.resposta .btn')
+                e = g.evaluate(CERTA); responder(g, e['erro'] if k == 2 and e['erro'] else e['r'], cel); g.click('.resposta .btn')
                 if g.locator('.retorno.errado').count(): g.click('text=Continuar')
             ok(g.locator('.placar-final').count() == 1, 'fim do treino sem relógio')
             # As partes com exercícios
@@ -86,7 +110,7 @@ def rodar(caso):
             # Treino com relógio, que para durante a explicação
             ir(g, 'm01/treino'); ok('3 minutos' in g.inner_text('main'), 'treino deveria ter relógio'); g.click('text=Começar')
             for k in range(6):
-                g.clock.run_for(4000 + 1000 * k); e = g.evaluate(CERTA); responder(g, e['r'].replace('.', ''), cel); g.click('.resposta .btn')
+                g.clock.run_for(4000 + 1000 * k); e = g.evaluate(CERTA); responder(g, e['r'], cel); g.click('.resposta .btn')
             responder(g, '99999', cel); g.click('.resposta .btn'); g.wait_for_selector('.retorno.errado'); antes = g.inner_text('.contador'); g.clock.run_for(20000); ok(g.inner_text('.contador') == antes, 'relógio andou durante a explicação')
             g.click('text=Continuar'); g.clock.run_for(181000); ok('Fim do treino' in g.inner_text('h1'), 'treino não terminou no tempo'); ok(g.locator('text=Onde você mais demorou').count() == 1, 'sem contas mais demoradas')
             g.screenshot(path=str(FOTOS / f'{caso}-fim-treino.png'), full_page=True)
@@ -95,7 +119,7 @@ def rodar(caso):
                 ir(g, 'duelo'); g.click(f'[data-nivel="{nivel}"]'); g.clock.run_for(2300); g.wait_for_selector('#resposta')
                 ok((g.locator('text=foi ajustado às suas contas').count() == 1) == (nivel == 'meu-ritmo'), f'aviso de ajuste em {nivel}')
                 for k in range(n):
-                    g.clock.run_for(espera); e = g.evaluate(CERTA); responder(g, e['r'].replace('.', ''), cel); g.click('.resposta .btn')
+                    g.clock.run_for(espera); e = g.evaluate(CERTA); responder(g, e['r'], cel); g.click('.resposta .btn')
                 g.click('text=Pular')
                 if nivel == 'calouro': g.screenshot(path=str(FOTOS / f'{caso}-duelo.png')); ok(g.evaluate(SOBRA) <= 0, 'sobra lateral no duelo')
                 g.clock.run_for(91000); ok(g.inner_text('h1') == fim, f'{nivel}: {g.inner_text("h1")}')

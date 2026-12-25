@@ -2,7 +2,7 @@
 (function (NEXO) {
   'use strict';
   const { h, logo, selo, NOMES_ESTADO, voltar, botao, campus, modulo, duelo } = NEXO.ui, P = NEXO.progresso;
-  const BASE = [[1, 'Cálculo mental e sinais', 'Cantina'], [2, 'Frações e decimais', 'Biblioteca'], [3, 'Potências e raízes', 'Estufa'], [4, 'Álgebra', 'Marcenaria'], [5, 'Porcentagem', 'Loja'], [6, 'Equações', 'Laboratório'], [7, 'Funções', 'Casa de máquinas'], [8, 'Afim e quadrática', 'Ginásio'], [9, 'Exponencial e log', 'Agência'], [10, 'Trigonometria', 'Observatório'], [11, 'Taxa de variação', 'Estação']];
+  const BASE = [[1, 'Cálculo mental e sinais', 'Cantina'], [2, 'Frações e decimais', 'Restaurante'], [3, 'Potências e raízes', 'Laboratórios'], [4, 'Álgebra', 'Biblioteca'], [5, 'Porcentagem', 'Empresa Júnior'], [6, 'Equações', 'Bloco B'], [7, 'Funções', 'Quadra'], [8, 'Afim e quadrática', 'Campo de futebol'], [9, 'Exponencial e log', 'Academia'], [10, 'Trigonometria', 'Piscina'], [11, 'Taxa de variação', 'Parque Acadêmico']];
   const idDe = (n) => 'm' + String(n).padStart(2, '0');
   const pronto = (n) => NEXO.motor.modulos.has(idDe(n));
   let sair = [], raiz = null, primeira = true;
@@ -20,7 +20,7 @@
       h('header', { class: 'marca' }, h('h1', { tabindex: -1 }, logo()), h('p', null, NEXO.config.subtitulo), modos(0)),
       h('div', { class: 'mapa' }, h('div', { class: 'indicador' }, h('strong', null, 'Pronto para Cálculo 1'), h('p', null, h('span', null, `${dom} de ${BASE.length}`), ' pré-requisitos')),
         h('nav', { class: 'principal', 'aria-label': 'Principal' }, h('a', { href: '#/duelo' }, 'Desafiar a máquina'), h('a', { href: '#/ajustes' }, 'Ajustes')), campus(estados, atual, (n) => { location.hash = '#/' + idDe(n); }),
-        h('p', { class: 'legenda' }, 'O campus sai do traço e ganha concreto, vidro e luz conforme você domina os módulos.')),
+        h('p', { class: 'legenda' }, 'Cada lugar do campus sai do traço e ganha cor e gente quando você domina o módulo.')),
       h('main', { class: 'lista-modulos' }, h('ul', { 'aria-label': 'Módulos da base' }, BASE.map(linha), h('li', null, h('div', { class: 'fechado' }, h('b', { class: 'integral', 'aria-hidden': 'true' }, '∫'), h('span', null, 'Cálculo 1'), h('small', null, 'Em preparação')))),
         h('div', { class: 'seguir' }, h('a', { class: 'btn sec', href: '#/duelo' }, 'Desafio'), h('a', { class: 'btn', href: '#/' + idDe(atual) }, `${estados[atual] === 'novo' ? 'Começar' : 'Continuar'} em ${nome}`))));
   }
