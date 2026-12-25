@@ -7,9 +7,9 @@ O Git é a fonte das informações do projeto. Para retomar o trabalho, leia nes
 ## Estado atual (25/12/2026)
 - **Etapa 1 encerrada.** O responsável aprovou o módulo 1 e o Duelo rápido e autorizou juntar os Pull Requests nº 2 e nº 3 a `main`. A versão individual ainda não foi publicada.
 - **Próxima etapa, nesta ordem:**
-  1. Ajustes do módulo 1 pedidos na [revisão do Pull Request nº 3](https://github.com/dgabrielsaraiva-coder/nexo/pull/3#issuecomment-8076942453), itens A a F. O responsável confirmou os critérios em 25/12/2026. Prontos no branch `ajustes-modulo-1`, sobre `campus-novo`.
-  2. Novo campus no jogo: pronto no branch `campus-novo`, à espera de aprovação.
-  3. Módulos 2 a 8 e Duelo de raciocínio.
+  1. Ajustes do módulo 1 pedidos na [revisão do Pull Request nº 3](https://github.com/dgabrielsaraiva-coder/nexo/pull/3#issuecomment-8076942453), itens A a F. O responsável confirmou os critérios em 25/12/2026. Prontos no branch `ajustes-modulo-1`, sobre `campus-novo` ([Pull Request nº 5](https://github.com/dgabrielsaraiva-coder/nexo/pull/5)).
+  2. Novo campus no jogo: pronto no branch `campus-novo` ([Pull Request nº 4](https://github.com/dgabrielsaraiva-coder/nexo/pull/4)), à espera de aprovação.
+  3. Módulos 2 a 8 e Duelo de raciocínio. Módulos 2 a 4 prontos no branch `modulos-2-a-4`, sobre `ajustes-modulo-1`; faltam 5 a 8 e o duelo.
 - **Depois:** módulos 9 a 11, diagnóstico e publicação; por fim, trilha de Cálculo 1 e Duelo de empresas. Se o tempo apertar, a prioridade é 1, 2, 3, 4, 6, 7, 11 e Duelo rápido. Prazo da versão individual: 27/12/2026.
 - **A confirmar com o responsável:** no campus novo, os alunos com movimento leve e a presença de cada grupo só depois que o módulo do lugar é dominado.
 
