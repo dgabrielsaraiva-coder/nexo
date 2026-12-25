@@ -14,6 +14,7 @@ O Git é a fonte das informações do projeto. Para retomar o trabalho, leia nes
 - **A confirmar com o responsável:** no campus novo, os alunos com movimento leve e a presença de cada grupo só depois que o módulo do lugar é dominado.
 
 ## 25/12/2026
+- **Habilidades obrigatórias:** o responsável definiu quatro protocolos de trabalho e o padrão final de qualidade, em `docs/habilidades.md`. Valem para toda tarefa do projeto.
 - **A decidir pelo responsável:** quantas ideias diferentes de "Por que funciona?" contam para o domínio. Hoje são 2. A alternativa é 3.
 - **Novo campus:** modelo em `docs/campus/` (imagens e desenho em `modelo-dia.html` e `modelo-noite.html`).
   - Lugares: 1 Cantina, 2 Restaurante, 3 Laboratórios, 4 Biblioteca, 5 Empresa Júnior, 6 Bloco B, 7 Quadra, 8 Campo de futebol, 9 Academia, 10 Piscina, 11 Parque Acadêmico, Cálculo 1 no Bloco F. A horta é só cenário.
