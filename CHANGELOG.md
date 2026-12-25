@@ -5,9 +5,13 @@ Mudanças relevantes do projeto, da mais recente para a mais antiga.
 ## Não lançado
 
 ### 25/12/2026
+- Campus: o mapa é só visual e fica fora da leitura de tela. A lista de módulos leva aos mesmos lugares, com o estado de cada um e o módulo sugerido. Teste novo no caso `campus`.
+- Novo campus no jogo, a partir do modelo aprovado: doze lugares, que ganham cor e gente quando o módulo é dominado. De dia no tema claro e de noite, com janelas e postes acesos, no escuro. Alunos com movimento leve, parados quando o aparelho pede movimento reduzido, e em menor número no celular.
+- Lugares dos módulos atualizados na lista. Desenho em `js/ui/planta.js`, `js/ui/gente.js` e `js/ui/campus.js`; cores em `css/campus.css`.
+- Testes: caso `campus` em `testes/navegador.py` e correção do próprio teste, que tentava digitar o ponto de milhar no teclado do jogo.
 - Etapa 1 encerrada: módulo 1 e Duelo rápido aprovados e Pull Requests nº 2 e nº 3 juntados a `main`.
 - `docs/decisoes.md` passa a trazer o estado atual e as decisões tomadas em conversa. O desenho do novo campus está em `docs/campus/`.
-- Modelo aprovado do novo campus, de dia e de noite, em `docs/campus/`. São imagens de referência: o campus do jogo ainda não mudou.
+- Modelo aprovado do novo campus, de dia e de noite, em `docs/campus/`. São imagens de referência.
 - Primeiras telas: início com o campus, módulo 1 (Entender, Com calma, Desafio, Na empresa, Treino rápido e ponte para Cálculo 1), Duelo rápido, ajustes de tema e progresso guardado no navegador. Para abrir: `index.html`.
 - Módulo dominado: acerto de primeira e sem dica em 6 dos 9 tipos, em 2 dias diferentes. Treino rápido só usa relógio depois de 5 acertos assim em Com calma ou Na empresa. Os números são ajustáveis em `js/motor/progresso.js`.
 - Testes de navegador em celular e computador, nos dois temas: `python testes/navegador.py`.

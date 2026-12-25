@@ -1,68 +1,63 @@
-// Campus em perspectiva isométrica. Cada módulo é um prédio que ganha acabamento conforme o estado.
+// Campus em perspectiva isométrica. Cada módulo é um lugar que sai do traço e ganha cor quando é dominado.
 (function (NEXO) {
   'use strict';
-  const { h } = NEXO.ui;
-  const K = Math.cos(Math.PI / 6), U = 35, OX = 400, OY = 60;
-  const LUGAR = { 1: [1, 10.5], 2: [5.5, 10.5], 3: [10, 10.5], 4: [14, 10.5], 5: [1, 6.6], 6: [5.5, 6.6], 7: [9.8, 6.6], 8: [14, 6.4], 9: [1.2, 3], 10: [5.6, 2.6], 11: [9.8, 2.8], 12: [13.8, 2.6] };
-  const ARVORES = [[.5, 8.5], [4.2, 9.9], [4.1, 12.6], [8.5, 8.6], [8.6, 12.9], [12.8, 8.5], [12.9, 12.8], [17.4, 8.5], [4.1, 4.9], [8.5, 4.8], [12.7, 4.9], [17.5, 12.9], [17.4, 4.8], [9.4, 8.6], [13.6, 4.8], [5, 8.5]];
-  const p = (x, y, z = 0) => [OX + (x - y) * K * U, OY + (x + y) * .5 * U - z * U];
-  const d = (pts) => 'M' + pts.map((q) => q.map((v) => v.toFixed(1)).join(' ')).join('L');
-  const face = (pts, c) => h('path', { d: d(pts) + 'z', class: c });
+  const { h } = NEXO.ui, { U, p, caminho, cx, poe, pintar, comeca, LUGARES } = NEXO.planta, { GENTE, MOB, ARV, semear, banco, lixeiras } = NEXO.gente;
+  const BASE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  const POSTES = [[8.9, 14], [11.5, 14], [14.9, 15], [18.2, 14], [17.4, 15.8], [2.6, 7.2], [2.6, 12], [10.3, 17.6], [10.3, 20.8], [4.4, 9.5], [16.1, 17.6]];
+  const CAMINHOS = [[2.9, 5.4, .5, 8.2], [2.9, 9.7, 3.1, .45], [8.3, 13, .5, 1.1], [7.4, 14.1, 9.1, .5], [13.7, 10.7, .5, 3.4], [16.5, 14.1, 4.1, .5], [16.3, 14.6, .5, 10.8], [10.6, 14.6, .5, 10.8], [18.8, 12.6, .4, 1.5], [4.9, 17.2, .6, 2]];
+  const PINOS = { 12: [16.7, 2.3, 3.5], 3: [3.3, 4.4, 2.35], 2: [13.2, 5.9, 1.6], 1: [17.5, 5.1, 2.4], 6: [8.6, 11.4, 2.2], 7: [22.5, 6.2, 3.1], 9: [19, 11.4, 2.6], 5: [24, 10.8, 1.9], 10: [23.5, 14.6, 1.1], 4: [5.4, 15, 3.3], 11: [5.6, 22, 2.2], 8: [17.6, 25.9, 0] };
 
-  function predio(n, x, y) {
-    const g = [], add = (...l) => g.push(...l);
-    const cx = (a, b, w, e, alt, z = 0) => { a += x; b += y; add(face([p(a, b, z + alt), p(a + w, b, z + alt), p(a + w, b + e, z + alt), p(a, b + e, z + alt)], 'topo'), face([p(a, b + e, z + alt), p(a + w, b + e, z + alt), p(a + w, b + e, z), p(a, b + e, z)], 'esq'), face([p(a + w, b, z + alt), p(a + w, b + e, z + alt), p(a + w, b + e, z), p(a + w, b, z)], 'dir')); };
-    const jan = (a, b, w, e, alt, z, nx, ny, nz) => {
-      a += x; b += y;
-      for (let i = 0; i < nz; i++) {
-        const m = z + alt * (i + .28) / nz, t = z + alt * (i + .78) / nz;
-        for (let j = 0; j < nx; j++) { const u = a + w * (j + .12) / nx, v = a + w * (j + .88) / nx; add(face([p(u, b + e, t), p(v, b + e, t), p(v, b + e, m), p(u, b + e, m)], 'vidro')); }
-        for (let j = 0; j < ny; j++) { const u = b + e * (j + .12) / ny, v = b + e * (j + .88) / ny; add(face([p(a + w, u, t), p(a + w, v, t), p(a + w, v, m), p(a + w, u, m)], 'vidro')); }
-      }
-    };
-    const pil = (a, b, w, e, alt, nn, m) => { for (let i = 0; i < nn; i++) cx(a + (w - .12) * i / (nn - 1), b + e - .12, .12, .12, alt); for (let i = 0; i < m; i++) cx(a + w - .12, b + (e - .12) * i / (m - 1), .12, .12, alt); };
-    ({
-      1() { cx(.2, .2, 1.7, 1.1, .6); pil(0, 0, 2.5, 1.8, .75, 5, 4); cx(-.1, -.1, 2.7, 2, .16, .75); },
-      2() { cx(-.2, -.2, 2.9, 2.3, .14); cx(.3, .3, 1.9, 1.3, .5, .14); pil(0, 0, 2.5, 1.9, .6, 5, 4); cx(0, 0, 2.5, 1.9, 1.35, .62); jan(0, 0, 2.5, 1.9, 1.35, .62, 9, 7, 3); cx(.8, .6, .8, .6, .2, 1.97); },
-      3() { cx(0, 0, 2.5, 1.8, .3); for (let i = 0; i < 5; i++) { const a = x + .5 * i; add(face([p(a, y + 1.8, .3), p(a + .25, y + 1.8, .95), p(a + .25, y, .95), p(a, y, .3)], 'esq'), face([p(a + .5, y + 1.8, .3), p(a + .25, y + 1.8, .95), p(a + .25, y, .95), p(a + .5, y, .3)], 'topo')); } },
-      4() { cx(0, 0, 2.6, 1.8, .9); jan(0, 0, 2.6, 1.8, .9, 0, 4, 3, 1); for (let i = 0; i < 4; i++) { const a = x + .65 * i; add(face([p(a, y + 1.8, .9), p(a, y + 1.8, 1.35), p(a + .65, y + 1.8, .9)], 'esq'), face([p(a, y + 1.8, 1.35), p(a, y, 1.35), p(a + .65, y, .9), p(a + .65, y + 1.8, .9)], 'topo')); } },
-      5() { cx(0, 0, 1.5, 1.6, 1.7); jan(0, 0, 1.5, 1.6, 1.7, 0, 3, 4, 4); cx(1.5, .3, 1, 1.1, .6); },
-      6() { cx(0, 0, 2.7, 1.6, 1); jan(0, 0, 2.7, 1.6, 1, 0, 8, 4, 2); cx(.3, .4, .4, .4, .5, 1); cx(1, .4, .4, .4, .5, 1); },
-      7() { cx(0, 0, 1.6, 1.7, 1.2); jan(0, 0, 1.6, 1.7, 1.2, 0, 4, 4, 2); cx(1.6, .4, 1, .8, .55); cx(2.05, .1, .22, .22, 2.1); },
-      8() { cx(0, 0, 2.7, 2, .3); cx(.3, .25, 2.1, 1.5, .3, .3); cx(.6, .5, 1.5, 1, .3, .6); cx(.9, .75, .9, .5, .2, .9); },
-      9() { [[.4, 1], [.75, 2], [1.45, 4], [2.8, 8]].forEach(([alt, z], i) => { cx(.6 * i, 0, .6, 1.3, alt); jan(.6 * i, 0, .6, 1.3, alt, 0, 2, i === 3 ? 3 : 0, z); }); },
-      10() {
-        cx(0, 0, 2, 2, .55); const [a, b] = p(x + 1, y + 1, .55), r = .85 * U * 1.2;
-        add(h('path', { class: 'esq', d: `M${a - r} ${b}A${r} ${r * .577} 0 0 0 ${a + r} ${b}A${r} ${r} 0 0 0 ${a - r} ${b}z` }), h('path', { class: 'risco', d: `M${a} ${b - r}Q${a + r * .7} ${b - r * .4} ${a + r * .35} ${b + r * .52}M${a} ${b - r}Q${a - r * .2} ${b - r * .4} ${a - r * .1} ${b + r * .57}` }));
-      },
-      11() { cx(0, 0, .6, .6, 2.4); pil(.9, .2, 2.2, 1.2, .8, 5, 2); cx(.9, .2, 2.2, 1.2, .1, .8); },
-      12() { for (let i = 0; i < 8; i++) cx(.36 * i, 0, .36, 1, .45 + .06 * i * i); },
-    })[n]();
-    return g;
+  const mancha = (pts, cor) => poe(`<path d="${caminho(pts)}z" style="fill:var(${cor})"/>`);
+  const retangulo = (x, y, w, e, cor) => mancha([p(x, y), p(x + w, y), p(x + w, y + e), p(x, y + e)], cor);
+  const roda = (x, y, r, cor) => mancha([...Array(32)].map((_, i) => p(x + r * Math.cos(i * Math.PI / 16), y + r * Math.sin(i * Math.PI / 16))), cor);
+
+  function chao() {
+    retangulo(-1.6, 0, 28.2, 26, '--chao'); retangulo(-1.6, 0, 1.5, 26, '--rua'); retangulo(-.1, 6.3, 15.6, .9, '--rua'); retangulo(14.7, 2.8, .8, 4.4, '--rua');
+    for (const c of CAMINHOS) retangulo(...c, '--caminho');
+    for (const [x, y] of [[16.5, 14.35], [3.15, 9.9]]) { roda(x, y, 1.15, '--caminho'); roda(x, y, .6, '--chao'); }
+  }
+  function arvore(x, y) {
+    const [a, b] = p(x, y), r = U * .36;
+    poe(`<path d="M${a} ${b}V${b - r * 1.5}" stroke="#7a6248" stroke-width="2.4"/><circle cx="${a}" cy="${b - r * 2}" r="${r}" style="fill:var(--copa)"/><circle cx="${a - r * .3}" cy="${b - r * 2.25}" r="${r * .5}" fill="#fff" opacity=".18"/>`);
+  }
+  function poste(x, y) {
+    const [a, b] = p(x, y);
+    poe(`<g class="poste"><ellipse cx="${a}" cy="${b}" rx="38" ry="22" fill="url(#luz)"/><path d="M${a} ${b}v-24" stroke="#9fb0d0" stroke-width="1.6"/><circle cx="${a}" cy="${b - 25}" r="3.4" fill="#ffe6a8"/></g>`);
+  }
+  function carro(i) {
+    const x = .05, y = 10 + i * 1.05;
+    pintar('cheio'); cx(x, y, .85, .45, .2, .06, 'carro' + i % 3); cx(x + .2, y + .04, .45, .37, .16, .26, 'parabrisa');
+  }
+  // Quem está atrás é pintado primeiro. a vem antes de b se termina antes de b começar em um dos dois eixos.
+  function emOrdem(itens) {
+    const antes = ({ r: a }, { r: b }) => a[0] + a[2] <= b[0] + .01 || a[1] + a[3] <= b[1] + .01, fila = [...itens], ordem = [];
+    while (fila.length) { const k = fila.findIndex((b, i) => fila.every((a, j) => i === j || !(antes(a, b) && !antes(b, a)))); ordem.push(fila.splice(Math.max(0, k), 1)[0]); }
+    return ordem;
   }
 
-  // estados: {1: 'novo'|'estudo'|'dominado', ...}; atual: número em destaque; abrir(n): clique no prédio disponível.
+  // estados: {1: 'novo'|'estudo'|'dominado', ...}; atual: número em destaque; abrir(n): clique no lugar disponível.
   function campus(estados, atual, abrir) {
-    const s = h('svg', { viewBox: '-34 40 988 590', class: 'campus', 'aria-hidden': 'true', focusable: 'false' });
-    let grade = '';
-    for (let i = 0; i <= 18; i++) grade += d([p(i, 0), p(i, 14)]);
-    for (let i = 0; i <= 14; i++) grade += d([p(0, i), p(18, i)]);
-    s.append(h('path', { d: grade, class: 'grade' }));
-    for (const a of [9.35, 5.45]) s.append(face([p(0, a - .3), p(18, a - .3), p(18, a + .3), p(0, a + .3)], 'rua'));
-    for (const a of [4.6, 9, 13.2]) s.append(face([p(a - .2, 0), p(a + .2, 0), p(a + .2, 14), p(a - .2, 14)], 'rua'));
-    const itens = Object.entries(LUGAR).map(([n, [x, y]]) => ({ n: Number(n), x, y })).concat(ARVORES.map(([x, y]) => ({ n: 0, x, y }))).sort((a, b) => a.x + a.y - b.x - b.y);
-    for (const { n, x, y } of itens) {
-      if (!n) {
-        const [a, b] = p(x, y), r = U * .34;
-        s.append(h('path', { d: `M${a} ${b}V${b - r * 1.6}`, class: 'tronco' }), h('circle', { cx: a, cy: b - r * 2.1, r, class: 'copa' }));
-        continue;
-      }
-      s.append(h('g', { class: `predio ${estados[n] || 'novo'}${abrir && estados[n] ? ' aberto' : ''}`, onclick: estados[n] ? () => abrir(n) : null }, predio(n, x, y)));
+    const saida = comeca(), dominado = (n) => estados[n] === 'dominado', vida = Object.keys(LUGARES).some(dominado), completo = BASE.every(dominado);
+    chao();
+    const itens = Object.entries(LUGARES).map(([n, o]) => ({ r: o.r, d() {
+      poe(`<g class="predio ${estados[n] || 'novo'}${abrir && estados[n] ? ' aberto' : ''}" data-n="${n}">`);
+      pintar(dominado(n) ? 'cheio' : estados[n] === 'estudo' || Number(n) === atual ? 'atual' : 'traco'); o.d(); poe('</g>');
+    } }));
+    for (const [x, y] of ARV) itens.push({ r: [x - .2, y - .2, .4, .4], d: () => arvore(x, y) });
+    if (vida) for (const [x, y] of POSTES) itens.push({ r: [x - .05, y - .05, .1, .1], d: () => poste(x, y) });
+    if (completo) for (let i = 0; i < 7; i++) itens.push({ r: [.05, 10 + i * 1.05, .95, .5], d: () => carro(i) });
+    for (const g of GENTE) if (dominado(g.m)) itens.push({ r: g.r, d() { semear(g.s); poe(`<g class="gente${g.extra ? ' extra' : ''}">`); g.d(); poe('</g>'); } });
+    for (const [t, x, y, eixo] of MOB) {
+      const c = t === 'b' ? 1.25 : 1.4, l = t === 'b' ? .36 : .3;
+      itens.push({ r: eixo === 'x' ? [x, y, c, l] : [x, y, l, c], d() { pintar(vida ? 'cheio' : 'traco'); (t === 'b' ? banco : lixeiras)(x, y, eixo); } });
     }
-    for (const [n, [x, y]] of Object.entries(LUGAR)) {
-      const [a, b] = p(x + 1.9, y + 2.5);
-      s.append(h('g', { class: Number(n) === atual ? 'pino atual' : 'pino' }, h('circle', { cx: a, cy: b, r: 12.5 }), h('text', { x: a, y: b + 5, 'text-anchor': 'middle' }, n === '12' ? '∫' : n)));
+    emOrdem(itens).forEach((i) => i.d());
+    for (const [n, q] of Object.entries(PINOS)) {
+      const [a, b] = p(...q);
+      poe(`<g class="pino${dominado(n) ? ' feito' : ''}${Number(n) === atual ? ' atual' : ''}" transform="translate(${a.toFixed(1)} ${b.toFixed(1)})"><circle r="21"/><text text-anchor="middle" dy=".35em">${n === '12' ? '∫' : n}</text></g>`);
     }
+    const s = h('svg', { viewBox: '-724 -30 1420 836', class: `campus${completo ? ' completo' : vida ? ' vida' : ''}`, 'aria-hidden': 'true', focusable: 'false', onclick: (ev) => { const e = ev.target.closest('.aberto'); if (e) abrir(Number(e.dataset.n)); } });
+    s.innerHTML = '<defs><radialGradient id="luz"><stop offset="0" stop-color="#ffd98a" stop-opacity=".5"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient></defs>' + saida.join('');
     return s;
   }
   NEXO.ui.campus = campus;
