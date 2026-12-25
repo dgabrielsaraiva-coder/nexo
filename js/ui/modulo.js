@@ -108,7 +108,16 @@
   }
   const exemplo = (x) => h('div', { class: 'corpo-exemplo' }, h('p', null, rico(x.enunciado)), x.expr ? h('p', { class: 'conta' }, formula(x.expr)) : null, passos(x),
     h('p', { class: 'cuidado' }, h('strong', null, 'Erro provável: '), rico(x.erro)), h('p', null, h('strong', null, 'Para conferir: '), rico(x.confere)));
-  function rever(m, tipo) { const x = (m.exemplos || []).find((q) => q.tipos.includes(tipo)); return x ? h('details', { class: 'exemplo' }, h('summary', null, 'Rever o exemplo resolvido'), exemplo(x)) : null; }
+  // O exemplo resolvido de um tipo aparece antes da primeira tentativa da pessoa, em qualquer parte do módulo.
+  const exemploDe = (m, tipo) => m.exemplos.find((q) => q.tipos.includes(tipo)), marcaDe = (x) => 'exemplo:' + x.tipos[0];
+  const falta = (m, tipo) => { const x = exemploDe(m, tipo); return x && !P.abrir().modulos[m.id]?.partes?.[marcaDe(x)] ? x : null; };
+  function mostrarExemplo(m, x, corpo, seguir, volta = ' Você pode voltar a este exemplo durante o exercício.') {
+    NEXO.app.atual = null; const t = h1(rico(x.titulo));
+    corpo.replaceChildren(h('p', { class: 'sobretitulo' }, 'Exemplo resolvido'), t, h('div', { class: 'exemplo visto', 'data-tipos': x.tipos.join(' ') }, exemplo(x)),
+      h('p', null, 'Agora é a sua vez, com outros números.' + volta), h('div', { class: 'acoes' }, botao('Agora é a minha vez', () => { P.marcarParte(m.id, marcaDe(x)); seguir(); })));
+    globalThis.scrollTo(0, 0); t.focus({ preventScroll: true });
+  }
+  function rever(m, tipo) { const x = exemploDe(m, tipo); return x ? h('details', { class: 'exemplo' }, h('summary', null, 'Rever o exemplo resolvido'), exemplo(x)) : null; }
 
   function sequencia(m, parte) {
     const nome = parte === 'calculo' ? 'Ponte para Cálculo 1' : PARTES[parte].nome;
@@ -116,15 +125,18 @@
     let i = 0, revisoes = 0;
     function mostrar() {
       if (i >= fila.length) return final();
-      const { tipo, nivel } = fila[i], e = novoExercicio(m, tipo, nivel);
-      NEXO.app.atual = e; contador.textContent = `${i + 1} de ${fila.length}`;
+      const { tipo, nivel } = fila[i], novo = falta(m, tipo);
+      contador.textContent = `${i + 1} de ${fila.length}`;
+      if (novo) return mostrarExemplo(m, novo, corpo, mostrar);
+      const e = novoExercicio(m, tipo, nivel);
+      NEXO.app.atual = e;
       const no = exercicio(e, ({ limpo, certa }) => {
         P.registrar(m.id, tipo, { limpo, calma: parte === 'calma', conceito: e.conceito }); feitos.push({ tipo, limpo });
         // O que travou volta no fim, com outros números.
         if (!certa && parte !== 'desafio' && revisoes < 3) { revisoes++; fila.push({ tipo, nivel, volta: true }); }
         i++; mostrar();
       });
-      corpo.replaceChildren(...[i === 0 && parte === 'empresa' ? h('p', { class: 'contexto' }, rico(m.empresa.texto)) : null, fila[i].volta ? h('p', { class: 'contexto' }, 'Este tipo travou antes. Aqui está de novo, com outros números.') : null, no, parte === 'calma' ? rever(m, tipo) : null].filter(Boolean));
+      corpo.replaceChildren(...[i === 0 && parte === 'empresa' ? h('p', { class: 'contexto' }, rico(m.empresa.texto)) : null, fila[i].volta ? h('p', { class: 'contexto' }, 'Este tipo travou antes. Aqui está de novo, com outros números.') : null, no, rever(m, tipo)].filter(Boolean));
       globalThis.scrollTo(0, 0); no.focar();
     }
     function final() {
@@ -138,13 +150,7 @@
         h('div', { class: 'acoes' }, h('a', { class: 'btn', href: prox ? `#/${m.id}/${prox}` : `#/${m.id}` }, prox ? `Ir para ${PARTES[prox].nome}` : 'Voltar ao módulo'), botao('Repetir com outros números', () => NEXO.app.abrir(), { sec: true })));
       globalThis.scrollTo(0, 0); t.focus();
     }
-    // Na primeira vez, os exemplos resolvidos vêm antes da prática.
-    function preparo() {
-      const t = h1('Antes de praticar'), comecar = () => { P.marcarParte(m.id, 'exemplos'); mostrar(); };
-      corpo.replaceChildren(t, h('p', null, 'Veja como cada ideia funciona em um exemplo resolvido. Depois é a sua vez, com outros números. Você pode voltar ao exemplo em qualquer exercício.'),
-        ...m.exemplos.map((x, i) => h('details', { class: 'exemplo', open: i === 0 }, h('summary', null, rico(x.titulo)), exemplo(x))), h('div', { class: 'acoes' }, botao('Começar a praticar', comecar)));
-    }
-    NEXO.app.depois(parte === 'calma' && m.exemplos && !P.abrir().modulos[m.id]?.partes?.exemplos ? preparo : mostrar);
+    NEXO.app.depois(mostrar);
     return h('div', { class: 'pagina' }, topo(m, nome, contador), corpo);
   }
 
@@ -169,7 +175,12 @@
     }
     function proxima(recado) {
       if ((relogio && agora() >= TOTAL) || (!relogio && feitas.length >= CONTAS)) return final();
-      const t = s.um(tipos), e = M.gerar(m.id, t.id, nivelDe(m.id, t.id, 3), semente());
+      const t = s.um(tipos), novo = falta(m, t.id);
+      if (novo) return mostrarExemplo(m, novo, corpo, () => fazer(t), relogio ? ' O relógio está parado.' : ''); // o relógio está parado aqui
+      fazer(t, recado);
+    }
+    function fazer(t, recado) {
+      const e = M.gerar(m.id, t.id, nivelDe(m.id, t.id, t.rapidoAte || 3), semente());
       NEXO.app.atual = e; atual = e; const antes = agora();
       const aviso = h('div', { id: 'aviso', 'aria-live': 'polite' }, recado || null), ent = campoResposta((v) => {
         const c = M.corrigir(e, v);

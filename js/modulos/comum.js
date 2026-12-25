@@ -1,7 +1,7 @@
 // Peças usadas por vários módulos: sorteio de números, alternativas, perguntas conceituais e resoluções com erro.
 (function (NEXO) {
   'use strict';
-  const { fr, paraExpr } = NEXO.num;
+  const { fr, igual, paraExpr } = NEXO.num;
   const p = (n) => (n < 0 ? '(' + n + ')' : String(n)); // negativo no meio da conta vai entre parênteses
   const naoZero = (s, a, b) => { let v; do v = s.inteiro(a, b); while (v === 0); return v; };
   const faixa = (nivel, a, b, c) => [a, b, c][nivel - 1];
@@ -18,6 +18,11 @@
   function opcoes(certa, erradas, campo = 'expr') {
     const vistas = new Set([certa]);
     return [{ [campo]: certa, certa: true }, ...erradas.filter(([x]) => x && !vistas.has(x) && vistas.add(x)).map(([x, titulo, porque]) => ({ [campo]: x, titulo, porque }))];
+  }
+  // O mesmo para alternativas numéricas: [valor, expr, título, porquê]. Sai a que valer o mesmo que a certa ou que outra errada.
+  function opcoesDeValor(valor, certa, erradas) {
+    const vistos = [valor];
+    return opcoes(certa, erradas.filter(([v]) => !vistos.some((x) => igual(x, v)) && vistos.push(v)).map(([, ...o]) => o));
   }
   // perguntas: { conceito, enunciado, certa, erradas: [[texto, título, porquê]] }
   const conceitual = (perguntas) => ({
@@ -37,5 +42,5 @@
         dicas: ['Compare cada linha com a anterior: as duas precisam dizer a mesma coisa.', 'Não procure só o resultado final. O erro vem antes dele.', 'Refaça a passagem da primeira para a segunda linha por sua conta e depois siga para a próxima.'] };
     },
   });
-  NEXO.comum = { p, naoZero, faixa, mais, inicio, t, f, sortear, opcoes, conceitual, acharErro };
+  NEXO.comum = { p, naoZero, faixa, mais, inicio, t, f, sortear, opcoes, opcoesDeValor, conceitual, acharErro };
 })(globalThis.NEXO);

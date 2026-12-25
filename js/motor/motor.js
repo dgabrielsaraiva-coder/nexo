@@ -5,6 +5,7 @@
 //   formato 'escolha' -> opcoes [{texto|expr, certa, titulo, porque}]
 //   formato 'linha'   -> linhas [expr], linhaErrada (índice), titulo, porque
 //   perguntas conceituais: conceito, o identificador da ideia avaliada
+//   tipo rápido com rapidoAte: nível máximo no treino e no duelo, para contas de uma etapa só
 //   comuns: enunciado, expr, dicas (3), passos [{expr, porque}], rapido, segundos, dados
 // As fórmulas (expr) seguem a marcação de js/motor/expr.js. Nos textos, fórmulas vão entre crases.
 (function (NEXO) {

@@ -9,11 +9,12 @@ O Git é a fonte das informações do projeto. Para retomar o trabalho, leia nes
 - **Próxima etapa, nesta ordem:**
   1. Ajustes do módulo 1 pedidos na [revisão do Pull Request nº 3](https://github.com/dgabrielsaraiva-coder/nexo/pull/3#issuecomment-8076942453), itens A a F. O responsável confirmou os critérios em 25/12/2026. Prontos no branch `ajustes-modulo-1`, sobre `campus-novo` ([Pull Request nº 5](https://github.com/dgabrielsaraiva-coder/nexo/pull/5)).
   2. Novo campus no jogo: pronto no branch `campus-novo` ([Pull Request nº 4](https://github.com/dgabrielsaraiva-coder/nexo/pull/4)), à espera de aprovação.
-  3. Módulos 2 a 8, **um por vez**, e depois o Duelo de raciocínio. O módulo 2 está pronto no branch `modulo-2`, sobre `ajustes-modulo-1`, à espera da análise do ChatGPT. Os módulos 3 e 4 têm uma primeira versão guardada no branch `modulos-2-a-4` (Pull Request nº 6, em espera). Os módulos 5 a 8 e o duelo não foram começados.
+  3. Módulos 2 a 8, **um por vez**, e depois o Duelo de raciocínio. O módulo 2 está no branch `modulo-2`, sobre `ajustes-modulo-1` ([Pull Request nº 7](https://github.com/dgabrielsaraiva-coder/nexo/pull/7)), ajustado depois da primeira análise do ChatGPT e à espera da segunda. Os módulos 3 e 4 têm uma primeira versão guardada no branch `modulos-2-a-4` (Pull Request nº 6, em espera). Os módulos 5 a 8 e o duelo não foram começados.
 - **Depois:** módulos 9 a 11, diagnóstico e publicação; por fim, trilha de Cálculo 1 e Duelo de empresas. Se o tempo apertar, a prioridade é 1, 2, 3, 4, 6, 7, 11 e Duelo rápido. Prazo da versão individual: 27/12/2026.
 - **A confirmar com o responsável:** no campus novo, os alunos com movimento leve e a presença de cada grupo só depois que o módulo do lugar é dominado.
 
 ## 25/12/2026
+- **A decidir pelo responsável:** quantas ideias diferentes de "Por que funciona?" contam para o domínio. Hoje são 2. A alternativa é 3.
 - **Novo campus:** modelo em `docs/campus/` (imagens e desenho em `modelo-dia.html` e `modelo-noite.html`).
   - Lugares: 1 Cantina, 2 Restaurante, 3 Laboratórios, 4 Biblioteca, 5 Empresa Júnior, 6 Bloco B, 7 Quadra, 8 Campo de futebol, 9 Academia, 10 Piscina, 11 Parque Acadêmico, Cálculo 1 no Bloco F. A horta é só cenário.
   - Cada prédio sai do traço e ganha cor quando o módulo é dominado. À noite, as janelas acendem.

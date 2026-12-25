@@ -105,7 +105,7 @@ small { font-size: 14px; color: var(--mut); }
 
 /* Exemplos resolvidos e etapas */
 .exemplo { border: 1px solid var(--lin); border-radius: 6px; } .exemplo summary { min-height: 48px; padding: 12px 16px; font-weight: 650; cursor: pointer; } .corpo-exemplo { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; } .corpo-exemplo .conta { padding: 14px 0; }
-.cuidado { padding-left: 14px; border-left: 3px solid var(--erro); } .regra .formula { font-size: 1.25em; } .etapas { display: flex; flex-direction: column; gap: 12px; } .etapas li { display: grid; grid-template-columns: minmax(150px, auto) 1fr; gap: 4px 18px; align-items: center; } .etapas .formula { font-size: 21px; }
+.exemplo.visto { padding-top: 16px; } .cuidado { padding-left: 14px; border-left: 3px solid var(--erro); } .regra .formula { font-size: 1.25em; } .etapas { display: flex; flex-direction: column; gap: 12px; } .etapas li { display: grid; grid-template-columns: minmax(150px, auto) 1fr; gap: 4px 18px; align-items: center; } .etapas .formula { font-size: 21px; }
 @media (max-width: 620px) { .etapas li { grid-template-columns: 1fr; } }
 .lista li { padding: 8px 0; border-bottom: 1px solid var(--lin); } .caminhos li { padding: 12px 0; border-bottom: 1px solid var(--lin); } .cabeca { font-size: 19px; } .cabeca small { margin-left: 12px; }
 

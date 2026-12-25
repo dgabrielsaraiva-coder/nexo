@@ -5,7 +5,14 @@ Mudanças relevantes do projeto, da mais recente para a mais antiga.
 ## Não lançado
 
 ### 25/12/2026
-- Módulo 2 (frações e decimais), com 10 tipos de exercício em três níveis, exemplos resolvidos, objetos para mexer e ponte para Cálculo 1.
+- Módulo 2 (frações e decimais), com 13 tipos de exercício em três níveis, exemplos resolvidos, objetos para mexer e ponte para Cálculo 1.
+- Módulo 2, ajustes da análise do Pull Request nº 7:
+  - Três tipos novos: somar e subtrair decimais, passar de fração para decimal e de volta, comparar frações e decimais.
+  - Níveis refeitos, descritos em `docs/niveis-modulo-2.md`.
+  - Ponte para Cálculo 1 só com contas de frações, com as restrições escritas. O treino usa números no lugar das letras.
+  - Entender ganha frações maiores que 1 e negativas na reta, multiplicação como mudança de escala e o traço maior.
+  - Alternativas que valem o mesmo que outra não aparecem mais juntas.
+  - Testes de fronteira por nível, de restrições da ponte e de alternativas equivalentes.
 - Duelo rápido com escolha do módulo das contas: `#/duelo/m02`, por exemplo.
 - Testes: a conferência das respostas aceita letras, raízes e expoentes fracionários; um caso de navegador por módulo (`python testes/navegador.py m02`) e lógica de um módulo só (`python testes/rodar_logica.py m02`).
 - Ajustes do módulo 1, itens A a F da revisão do Pull Request nº 3:
@@ -14,8 +21,10 @@ Mudanças relevantes do projeto, da mais recente para a mais antiga.
   - "Por que funciona?" só conta depois de acertos em 2 ideias diferentes, e o jogo prefere as que faltam.
   - Ponte para Cálculo 1 em três passos: diferença, taxa média e aproximação quando h tende a zero.
   - Entender ganha soma de sinais diferentes, produto de dois negativos e a regra em símbolos.
-  - Seis exemplos resolvidos antes de Com calma, que podem ser revistos em qualquer exercício.
+  - Cada exemplo resolvido aparece aberto, sozinho na tela, antes da primeira tentativa dos tipos que ele cobre, em qualquer parte do módulo e no Treino rápido, com o relógio parado. Depois pode ser revisto em qualquer exercício.
+  - O relógio só considera os tipos declarados pelo módulo. Registros desconhecidos ou malformados não o liberam.
 - Fórmulas com frações, raízes, módulo e decimais (`js/motor/expr.js`), para os próximos módulos.
+- Campus: o mapa é só visual e fica fora da leitura de tela. A lista de módulos leva aos mesmos lugares, com o estado de cada um e o módulo sugerido. Teste novo no caso `campus`.
 - Novo campus no jogo, a partir do modelo aprovado: doze lugares, que ganham cor e gente quando o módulo é dominado. De dia no tema claro e de noite, com janelas e postes acesos, no escuro. Alunos com movimento leve, parados quando o aparelho pede movimento reduzido, e em menor número no celular.
 - Lugares dos módulos atualizados na lista. Desenho em `js/ui/planta.js`, `js/ui/gente.js` e `js/ui/campus.js`; cores em `css/campus.css`.
 - Testes: caso `campus` em `testes/navegador.py` e correção do próprio teste, que tentava digitar o ponto de milhar no teclado do jogo.

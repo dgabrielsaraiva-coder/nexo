@@ -37,6 +37,22 @@
     return caixa(s, controle('Pedaços por inteiro', { min: 1, max, valor: inicial }, ver), texto);
   }
 
+  // Fração na reta: passa de 1, chega a zero e fica negativa.
+  function retaFracao({ a, b }) {
+    const s = h('svg', { viewBox: '0 0 640 120', class: 'reta', role: 'img' }), texto = leitura(), X = (v) => 320 + v * 74; let n = a, d = b;
+    function ver() {
+      const nos = [h('path', { d: 'M12 74H628', class: 'eixo' })], v = n / d, i = Math.floor(Math.abs(n) / d), r = Math.abs(n) % d, inteiro = r === 0;
+      for (let k = -4 * d; k <= 4 * d; k++) nos.push(h('path', { d: `M${X(k / d)} ${k % d ? 69 : 62}v${k % d ? 10 : 24}`, class: 'eixo' }));
+      for (let k = -4; k <= 4; k++) nos.push(h('text', { x: X(k), y: 110, 'text-anchor': 'middle', class: k ? null : 'zero' }, String(k).replace('-', '−')));
+      if (n) nos.push(h('path', { d: `M${X(0)} 40H${X(v)}M${X(v) - 9 * Math.sign(n)} 32L${X(v)} 40L${X(v) - 9 * Math.sign(n)} 48`, class: 'seta' }));
+      nos.push(h('circle', { cx: X(v), cy: 74, r: 9, class: 'ponto' })); s.replaceChildren(...nos); s.setAttribute('aria-label', `Reta de menos 4 a 4, cada inteiro com ${d} partes iguais. A fração ${n} sobre ${d} está marcada.`);
+      const sinal = n < 0 ? '-' : '', misto = i && !inteiro ? `=${n < 0 ? `-(${i}+${r}/${d})` : `${i}+${r}/${d}`}` : inteiro ? `=${sinal}${i}` : '';
+      texto.replaceChildren(formula(`${n}/${d}${misto}`), n === 0 ? '. Nenhum pedaço.' : `. ${Math.abs(n)} ${Math.abs(n) === 1 ? 'pedaço' : 'pedaços'} para a ${n < 0 ? 'esquerda, porque o número é negativo' : 'direita'}${i && !inteiro ? ', passando de um inteiro' : ''}.`);
+    }
+    ver();
+    return caixa(s, controle('Pedaços', { min: -8, max: 8, valor: a }, (v) => { n = v; ver(); }), controle('Partes por inteiro', { min: 2, max: 6, valor: b }, (v) => { d = v; ver(); }), texto);
+  }
+
   // Uma lista de contas em ordem, para perceber o padrão de uma para a outra. itens: [[fórmula, texto]]
   function sequencia({ rotulo, itens }) {
     const lista = h('ol', { class: 'sequencia' }), texto = leitura();
@@ -45,5 +61,5 @@
     return caixa(lista, controle(rotulo, { min: 1, max: itens.length, valor: 1, mostrar: (v) => `${v}/${itens.length}` }, (v) => ver(v - 1)), texto);
   }
 
-  Object.assign(NEXO.ui.objetos, { barras, porcoes, sequencia });
+  Object.assign(NEXO.ui.objetos, { barras, porcoes, retaFracao, sequencia });
 })(globalThis.NEXO);

@@ -82,7 +82,9 @@
     const r = resumo(id); return r.limpos >= r.precisa && r.dias >= r.precisaDias ? 'dominado' : 'estudo';
   }
   function prontoParaRelogio(id) {
-    const m = abrir().modulos[id], n = objeto(m) && objeto(m.tipos) ? Object.values(m.tipos).map((t) => (objeto(t) ? numero(t.emCalma) : 0)).filter(Boolean) : [];
+    // Só contam os tipos que o módulo declara. Registro desconhecido ou estragado não libera o relógio.
+    const def = NEXO.motor.modulos.get(id), m = abrir().modulos[id], tipos = objeto(m) && objeto(m.tipos) ? m.tipos : {};
+    const n = (def ? def.tipos : []).map((t) => (Object.hasOwn(tipos, t.id) && objeto(tipos[t.id]) && Number.isInteger(tipos[t.id].emCalma) ? numero(tipos[t.id].emCalma) : 0)).filter(Boolean);
     return n.length >= TIPOS_PARA_RELOGIO && n.reduce((a, b) => a + b, 0) >= ACERTOS_PARA_RELOGIO;
   }
   function guardarDuelo(r) { const d = abrir(); d.duelos = d.duelos.concat(r).slice(-50); salvar(); }

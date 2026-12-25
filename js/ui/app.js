@@ -14,7 +14,7 @@
     const dom = Object.values(estados).filter((e) => e === 'dominado').length;
     const atual = (BASE.find(([n]) => pronto(n) && estados[n] !== 'dominado') || BASE[0])[0], nome = BASE[atual - 1][1];
     const linha = ([n, t, lugar]) => h('li', null, pronto(n)
-      ? h('a', { href: '#/' + idDe(n), class: n === atual ? 'atual' : null, 'aria-label': `Módulo ${n}: ${t}, ${NOMES_ESTADO[estados[n]]}` }, selo(estados[n]), h('b', null, n), h('span', null, t), h('small', null, lugar))
+      ? h('a', { href: '#/' + idDe(n), class: n === atual ? 'atual' : null, 'aria-label': `Módulo ${n}: ${t}, ${NOMES_ESTADO[estados[n]]}${n === atual ? ', módulo sugerido agora' : ''}` }, selo(estados[n]), h('b', null, n), h('span', null, t), h('small', null, lugar))
       : h('div', { class: 'fechado' }, h('b', null, n), h('span', null, t), h('small', null, 'Em preparação')));
     return h('div', { class: 'inicio' },
       h('header', { class: 'marca' }, h('h1', { tabindex: -1 }, logo()), h('p', null, NEXO.config.subtitulo), modos(0)),
