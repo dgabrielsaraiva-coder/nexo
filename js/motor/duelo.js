@@ -14,7 +14,7 @@
 
   // "No meu ritmo": usa só partidas já encerradas. historico: [{tempo, segundos, certa}].
   function noMeuRitmo(historico) {
-    const h = historico.slice(-40);
+    const h = historico.filter((x) => x && x.tempo > 0 && x.segundos > 0 && Number.isFinite(x.tempo / x.segundos)).slice(-40);
     if (h.length < 8) return { ...NIVEIS[0], id: 'meu-ritmo', nome: 'No meu ritmo', ajustado: true };
     const razoes = h.map((x) => x.tempo / x.segundos).sort((a, b) => a - b), n = h.length;
     const mediana = n % 2 ? razoes[(n - 1) / 2] : (razoes[n / 2 - 1] + razoes[n / 2]) / 2;

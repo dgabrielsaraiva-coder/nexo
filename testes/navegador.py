@@ -118,7 +118,7 @@ def rodar(caso):
                             if nivel == 3: g.screenshot(path=str(FOTOS / f'limites-{tipo}.png'))
             g = pagina(False, False); g.add_init_script("Object.defineProperty(window, 'localStorage', { get() { throw new Error('bloqueado'); } })"); ir(g, 'm01/calma'); etapa(g, False); ir(g, 'ajustes')
             g.evaluate("NEXO.progresso.tema('claro')"); g.evaluate("location.hash = '#/'"); g.wait_for_selector('.campus'); g.evaluate("location.hash = '#/ajustes'"); g.wait_for_selector('fieldset'); ok('não permite guardar' in g.inner_text('main'), 'aviso de armazenamento bloqueado')
-            for lixo in ('{', '[]', '"x"', '{"versao":1,"modulos":null}', '{"versao":1,"modulos":{},"ritmo":"a","duelos":null}'):
+            for lixo in ('{', '[]', '"x"', '{"versao":1,"modulos":null}', '{"versao":1,"modulos":{},"ritmo":"a","duelos":null}', '{"versao":1,"modulos":{},"ritmo":[null,3,{}],"duelos":[]}'):
                 g = pagina(False, False); g.add_init_script(f"if (location.protocol === 'file:') localStorage.setItem('nexo-progresso-v1', {lixo!r})"); ir(g, 'duelo'); ok(g.locator('.niveis li').count() == 5, f'dado estragado: {lixo}')
             # Só teclado: do início até resolver um exercício
             g = pagina(False, False); ir(g, '')

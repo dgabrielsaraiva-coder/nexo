@@ -32,7 +32,9 @@
     if (!a || p.length === 1) return a;
     const b = lerDecimal(p[1]);
     if (!b || b.n === 0) return null;
-    return fr(a.n * b.d, a.d * b.n);
+    // Reduz em cruz antes de multiplicar. Se ainda assim não couber com exatidão, não há como corrigir.
+    const g = mdc(a.n, b.n) || 1, k = mdc(a.d, b.d), n = (a.n / g) * (b.d / k), d = (a.d / k) * (b.n / g);
+    return Number.isSafeInteger(n) && Number.isSafeInteger(d) ? fr(n, d) : null;
   }
 
   function mostrar(f) {

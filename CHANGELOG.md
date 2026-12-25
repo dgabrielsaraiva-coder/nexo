@@ -8,6 +8,7 @@ Mudanças relevantes do projeto, da mais recente para a mais antiga.
 - Primeiras telas: início com o campus, módulo 1 (Entender, Com calma, Desafio, Na empresa, Treino rápido e ponte para Cálculo 1), Duelo rápido, ajustes de tema e progresso guardado no navegador. Para abrir: `index.html`.
 - Módulo dominado: acerto de primeira e sem dica em 6 dos 9 tipos, em 2 dias diferentes. Treino rápido só usa relógio depois de 5 acertos assim em Com calma ou Na empresa. Os números são ajustáveis em `js/motor/progresso.js`.
 - Testes de navegador em celular e computador, nos dois temas: `python testes/navegador.py`.
+- Correções da revisão do Pull Request nº 2: resposta vazia não é mais lida como a primeira alternativa, fração com números enormes é recusada em vez de interromper a correção, e histórico estragado não quebra "No meu ritmo". Testes para cada caso.
 - Documentação inicial em `docs/especificacao.md` e `docs/decisoes.md`.
 - Nome do projeto passa a ser NEXO, com o subtítulo Matemática Universitária. Prefixo interno `CA` vira `NEXO` e a chave do progresso vira `nexo-progresso-v1`. Nenhuma regra ou conteúdo mudou.
 - Motor único de exercícios: registro de módulos, geração por semente, correção com explicação do erro e leitura de respostas equivalentes (1/2, 2/4, 0,5 e 0.5).
