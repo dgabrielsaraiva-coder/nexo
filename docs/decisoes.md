@@ -5,13 +5,13 @@ Da mais recente para a mais antiga. Cada item foi aprovado pelo responsável pel
 O Git é a fonte das informações do projeto. Para retomar o trabalho, leia nesta ordem: "Estado atual" abaixo, `CHANGELOG.md` e só a parte necessária de `especificacao.md`.
 
 ## Estado atual (25/12/2026)
-- **Pronto:** motor, módulo 1, Duelo rápido e telas, com modo claro e escuro (Ajustes, Tema). Estão nos Pull Requests nº 2 (base) e nº 3 (telas, sobre o nº 2). Nada foi juntado a `main`.
-- **Aprovado e ainda fora do jogo:** o novo campus, descrito abaixo.
-- **Falta o responsável:**
-  1. Dizer se aprova o formato do módulo 1 e do Duelo rápido.
-  2. Autorizar a junção dos Pull Requests nº 2 e nº 3.
-  3. Autorizar a troca do campus no jogo e escolher alunos parados ou com movimento leve.
-- **Depois disso:** módulos 2 a 8 e Duelo de raciocínio; módulos 9 a 11, diagnóstico e publicação; por fim, trilha de Cálculo 1 e Duelo de empresas. Se o tempo apertar, a prioridade é 1, 2, 3, 4, 6, 7, 11 e Duelo rápido. Prazo da versão individual: 27/12/2026.
+- **Etapa 1 encerrada.** O responsável aprovou o módulo 1 e o Duelo rápido e autorizou juntar os Pull Requests nº 2 e nº 3 a `main`. A versão individual ainda não foi publicada.
+- **Próxima etapa, nesta ordem:**
+  1. Ajustes do módulo 1 pedidos na [revisão do Pull Request nº 3](https://github.com/dgabrielsaraiva-coder/nexo/pull/3#issuecomment-8076942453), itens A a F. A revisão foi escrita pelo ChatGPT e chegou antes da junção; os ajustes ainda não foram feitos.
+  2. Novo campus no jogo, autorizado pelo responsável: dia, noite, celular e movimento reduzido.
+  3. Módulos 2 a 8 e Duelo de raciocínio.
+- **Depois:** módulos 9 a 11, diagnóstico e publicação; por fim, trilha de Cálculo 1 e Duelo de empresas. Se o tempo apertar, a prioridade é 1, 2, 3, 4, 6, 7, 11 e Duelo rápido. Prazo da versão individual: 27/12/2026.
+- **A confirmar com o responsável:** os critérios da revisão do Pull Request nº 3, que o ChatGPT registrou como decisões dele; e os alunos com movimento leve, opção adotada pelo Claude porque a resposta não disse qual.
 
 ## 25/12/2026
 - **Novo campus:** modelo em `docs/campus/` (imagens e desenho em `modelo-dia.html` e `modelo-noite.html`).
@@ -22,7 +22,7 @@ O Git é a fonte das informações do projeto. Para retomar o trabalho, leia nes
   - Não citar a instituição que inspirou o campus nem publicar fotos dela, salvo pedido do responsável.
 - **Uma conversa por etapa:** ao encerrar uma etapa, o Claude atualiza o "Estado atual", avisa o responsável e pede a abertura automática de uma conversa nova para a etapa seguinte. A conversa nova começa por este arquivo, sem reler as anteriores. O ChatGPT também usa este arquivo como ponto de partida.
 - **Ritmo de trabalho:** pausa ao fim de cada etapa, até o responsável responder. Antes de testes pesados, medir processador e memória. Rodar os casos de `testes/navegador.py` um por vez.
-- **Critérios técnicos do Claude, a validar:** módulo dominado com acerto de primeira e sem dica em 6 dos 9 tipos, em 2 dias diferentes; relógio do treino só depois de 5 acertos assim.
+- **Critérios de domínio e do relógio:** hoje o código usa os critérios provisórios do Claude: 6 dos 9 tipos com acerto de primeira e sem dica, em 2 dias diferentes; relógio depois de 5 acertos assim. A revisão do Pull Request nº 3 pede: 6 dos 9 tipos, com pelo menos 3 tipos diferentes em cada um de 2 dias; relógio depois de 5 acertos sem dica em Com calma, em pelo menos 3 tipos; eixo conceitual só com perguntas distintas.
 - **Nome:** NEXO, com o subtítulo Matemática Universitária. Ressalvas conhecidas: existe o Nexo Jornal, e o registro no INPI não foi consultado.
 - **Visual:** proposta NEXO (azul como cor de ação, X formado por duas curvas, campus mantido).
 - **Colaboração:** fluxo da Issue nº 1. ChatGPT especifica e revisa; Claude implementa e testa; o responsável aprova.
