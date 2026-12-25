@@ -5,6 +5,7 @@ Mudanças relevantes do projeto, da mais recente para a mais antiga.
 ## Não lançado
 
 ### 25/12/2026
+- Habilidades especializadas do projeto: `/matematica`, `/pedagogia`, `/desenvolvimento` e `/testes`, em `.claude/skills/`. Regras comuns em `docs/habilidades.md`, erros recorrentes em `docs/aprendizados.md` e ponto de partida dos agentes em `CLAUDE.md`.
 - Módulo 2 (frações e decimais), com 13 tipos de exercício em três níveis, exemplos resolvidos, objetos para mexer e ponte para Cálculo 1.
 - Módulo 2, ajustes da análise do Pull Request nº 7:
   - Três tipos novos: somar e subtrair decimais, passar de fração para decimal e de volta, comparar frações e decimais.
