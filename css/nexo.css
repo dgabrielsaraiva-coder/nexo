@@ -27,6 +27,8 @@ a { color: inherit; } button, input { font: inherit; color: inherit; }
 small { font-size: 14px; color: var(--mut); }
 .formula { font-family: var(--mat); font-size: 1.15em; font-variant-numeric: lining-nums; }
 .formula sup { font-size: .65em; line-height: 0; margin-left: .06em; } .op { padding: 0 .1em; } .op.largo { padding: 0 .24em; }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .84em; line-height: 1.25; margin: .1em .14em; } .frac > span { padding: 0 .22em; white-space: nowrap; } .frac > :first-child { border-bottom: 1.5px solid currentColor; } .frac .frac { font-size: .88em; }
+.raiz { white-space: nowrap; } .radicando { border-top: 1.5px solid currentColor; padding: 0 .1em; margin-left: -.05em; } .raiz .indice { margin-right: -.35em; vertical-align: .5em; font-size: .55em; }
 
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border: 1.5px solid var(--acc); border-radius: 6px; background: var(--acc); color: var(--acct); font-weight: 600; font-size: 16px; text-decoration: none; text-align: center; cursor: pointer; }
 .btn.sec { background: var(--bg); color: var(--txt); border-color: var(--ink); } .btn:disabled { opacity: .5; cursor: default; }
@@ -93,6 +95,14 @@ small { font-size: 14px; color: var(--mut); }
 #aviso { display: flex; flex-direction: column; gap: 12px; align-items: stretch; } #aviso:empty, .dicas:empty { display: none; } .invalido { font-weight: 600; color: var(--erro); }
 .passos { display: flex; flex-direction: column; gap: 10px; } .passos li { display: flex; flex-direction: column; } .passos .formula { font-size: 21px; } .dicas { display: flex; flex-direction: column; gap: 8px; padding-left: 14px; border-left: 3px solid var(--acc); }
 .placar-final { font-size: 19px; } .placar-final strong { font-size: 40px; line-height: 1.1; letter-spacing: -.02em; }
+/* Objetos dos módulos */
+.controle { display: grid; grid-template-columns: minmax(90px, auto) 1fr 56px; gap: 12px; align-items: center; min-height: 44px; font-size: 16px; font-weight: 600; } .controle input { width: 100%; min-width: 0; height: 32px; accent-color: var(--acc); } .controle output { font: 600 20px var(--mat); text-align: right; }
+.pares .caixa { fill: var(--bg); stroke: var(--lin); stroke-width: 1.5; } .pares .mais { fill: var(--acc); stroke: var(--acc); stroke-width: 2; } .pares .menos { fill: var(--bg); stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 5 4; } .pares .mais.anulado { fill: none; } .pares .anulado { opacity: .7; } .pares text.cheio { fill: var(--acct); font-weight: 700; }
+
+/* Exemplos resolvidos e etapas */
+.exemplo { border: 1px solid var(--lin); border-radius: 6px; } .exemplo summary { min-height: 48px; padding: 12px 16px; font-weight: 650; cursor: pointer; } .corpo-exemplo { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; } .corpo-exemplo .conta { padding: 14px 0; }
+.exemplo.visto { padding-top: 16px; } .cuidado { padding-left: 14px; border-left: 3px solid var(--erro); } .regra .formula { font-size: 1.25em; } .etapas { display: flex; flex-direction: column; gap: 12px; } .etapas li { display: grid; grid-template-columns: minmax(150px, auto) 1fr; gap: 4px 18px; align-items: center; } .etapas .formula { font-size: 21px; }
+@media (max-width: 620px) { .etapas li { grid-template-columns: 1fr; } }
 .lista li { padding: 8px 0; border-bottom: 1px solid var(--lin); } .caminhos li { padding: 12px 0; border-bottom: 1px solid var(--lin); } .cabeca { font-size: 19px; } .cabeca small { margin-left: 12px; }
 
 /* Duelo */

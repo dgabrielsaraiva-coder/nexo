@@ -7,7 +7,7 @@ O Git é a fonte das informações do projeto. Para retomar o trabalho, leia nes
 ## Estado atual (25/12/2026)
 - **Etapa 1 encerrada.** O responsável aprovou o módulo 1 e o Duelo rápido e autorizou juntar os Pull Requests nº 2 e nº 3 a `main`. A versão individual ainda não foi publicada.
 - **Próxima etapa, nesta ordem:**
-  1. Ajustes do módulo 1 pedidos na [revisão do Pull Request nº 3](https://github.com/dgabrielsaraiva-coder/nexo/pull/3#issuecomment-8076942453), itens A a F. O responsável confirmou os critérios em 25/12/2026.
+  1. Ajustes do módulo 1 pedidos na [revisão do Pull Request nº 3](https://github.com/dgabrielsaraiva-coder/nexo/pull/3#issuecomment-8076942453), itens A a F. O responsável confirmou os critérios em 25/12/2026. Prontos no branch `ajustes-modulo-1`, sobre `campus-novo`.
   2. Novo campus no jogo: pronto no branch `campus-novo`, à espera de aprovação.
   3. Módulos 2 a 8 e Duelo de raciocínio.
 - **Depois:** módulos 9 a 11, diagnóstico e publicação; por fim, trilha de Cálculo 1 e Duelo de empresas. Se o tempo apertar, a prioridade é 1, 2, 3, 4, 6, 7, 11 e Duelo rápido. Prazo da versão individual: 27/12/2026.
@@ -26,7 +26,7 @@ O Git é a fonte das informações do projeto. Para retomar o trabalho, leia nes
 - **Critérios de domínio e do relógio (confirmados pelo responsável):**
   - Dominado: acerto de primeira e sem dica em 6 dos 9 tipos, em pelo menos 2 dias, com pelo menos 3 tipos diferentes em cada um deles.
   - Relógio: depois de 5 acertos assim em Com calma, em pelo menos 3 tipos.
-  - "Por que funciona?": só conta com acertos em perguntas diferentes.
+  - "Por que funciona?": só conta com acertos em perguntas diferentes. O Claude adotou o mínimo de 2 ideias.
   - Conteúdo do módulo 1: exemplo resolvido antes da prática, mais explicação de sinais e texto sobre derivada corrigido.
 - **Nome:** NEXO, com o subtítulo Matemática Universitária. Ressalvas conhecidas: existe o Nexo Jornal, e o registro no INPI não foi consultado.
 - **Visual:** proposta NEXO (azul como cor de ação, X formado por duas curvas, campus mantido).

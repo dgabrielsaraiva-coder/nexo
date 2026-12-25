@@ -11,18 +11,29 @@
     const F = (n, d = 1n) => { if (d < 0n) { n = -n; d = -d; } let a = n < 0n ? -n : n, b = d; while (b) [a, b] = [b, a % b]; return [n / (a || 1n), d / (a || 1n)]; };
     const som = (a, b) => F(a[0] * b[1] + b[0] * a[1], a[1] * b[1]), neg = (a) => [-a[0], a[1]], mul = (a, b) => F(a[0] * b[0], a[1] * b[1]);
     function soma() { let v = termo(); while (txt[i] === '+' || txt[i] === '-') { const o = txt[i++], w = termo(); v = som(v, o === '+' ? w : neg(w)); } return v; }
-    function termo() { let v = unario(); while (txt[i] === '*') { i++; v = mul(v, unario()); } return v; }
-    function unario() { if (txt[i] === '-') { i++; return neg(unario()); } return pot(); }
-    function pot() { const b = atomo(); if (txt[i] !== '^') return b; i++; const e = atomo(); let r = [1n, 1n]; for (let k = 0n; k < e[0]; k++) r = mul(r, b); return r; }
+    function termo() { let v = unario(); while (txt[i] === '*' || txt[i] === ':') { const o = txt[i++], w = unario(); v = o === '*' ? mul(v, w) : div(v, w); } return v; }
+    function unario() { if (txt[i] === '-') { i++; return neg(unario()); } let v = pot(); while (txt[i] === '/') { i++; v = div(v, pot()); } return v; }
+    function pot() {
+      const b = atomo(); if (txt[i] !== '^') return b; i++; let e = atomo(), r = [1n, 1n], base = e[0] < 0n ? div([1n, 1n], b) : b; const n = e[0] < 0n ? -e[0] : e[0];
+      if (e[1] !== 1n) base = enesima(base, e[1]); for (let k = 0n; k < n; k++) r = mul(r, base); return r;
+    }
+    function div(a, b) { if (!b[0]) throw new Error('divisão por zero: ' + txt); return F(a[0] * b[1], a[1] * b[0]); }
+    // Raiz exata, por busca: recusa quando o resultado não é uma fração.
+    function enesima(v, k) { const um = (n) => { if (n < 0n) { if (k % 2n) return -um(-n); throw new Error('raiz de negativo: ' + txt); } let a = 0n, b = n + 1n; while (b - a > 1n) { const m = (a + b) / 2n; if (m ** k <= n) a = m; else b = m; } if (a ** k !== n) throw new Error('raiz não exata: ' + txt); return a; }; return [um(v[0]), um(v[1])]; }
     function atomo() {
+      const f = /^(raiz3|raiz|abs)\(/.exec(txt.slice(i)); if (f) { i += f[1].length; const v = atomo(); return f[1] === 'abs' ? (v[0] < 0n ? neg(v) : v) : enesima(v, f[1] === 'raiz' ? 2n : 3n); }
       if (txt[i] === '(') { i++; const v = soma(); if (txt[i++] !== ')') throw new Error('parêntese: ' + txt); return v; }
-      if (/[a-z]/.test(txt[i] || '')) { const v = vars[txt[i++]]; if (!v) throw new Error('variável: ' + txt); return v; }
-      const m = /^\d+/.exec(txt.slice(i)); if (!m) throw new Error('símbolo em ' + i + ': ' + txt); i += m[0].length; return [BigInt(m[0]), 1n];
+      if (/[a-zA-Z]/.test(txt[i] || '')) { const v = vars[txt[i++]]; if (!v) throw new Error('variável: ' + txt); if (typeof v === 'function') { const a = atomo(); return v(a); } return v; }
+      const m = /^(\d+)(?:\.(\d+))?/.exec(txt.slice(i)); if (!m) throw new Error('símbolo em ' + i + ': ' + txt); i += m[0].length; return F(BigInt(m[1] + (m[2] || '')), 10n ** BigInt((m[2] || '').length));
     }
     const v = soma(); if (i !== txt.length) throw new Error('sobrou texto: ' + txt); return v;
   }
   const mesmo = (a, b) => a[0] === b[0] && a[1] === b[1];
   const doMotor = (f) => [BigInt(f.n), BigInt(f.d)];
+
+  // Toda fórmula escrita entre crases precisa ser válida, e as igualdades numéricas precisam ser verdadeiras.
+  function conferirTexto(t) { const ruins = []; String(t).split('`').forEach((x, i, l) => { if (l.length % 2 === 0) ruins.push('crase sem par: ' + t); if (!(i % 2)) return; try { NEXO.expr.ler(x); const p = x.split('='); if (p.length > 1 && !/[a-zA-Z<>]/.test(x.replace(/raiz3?|abs/g, ''))) { const v = p.map((q) => avaliar(q)); if (!v.every((q) => mesmo(q, v[0]))) ruins.push('igualdade falsa: ' + x); } } catch (e) { ruins.push(e.message); } }); return ruins; }
+  const textosDe = (o) => (typeof o === 'string' ? [o] : o && typeof o === 'object' ? Object.values(o).flatMap(textosDe) : []);
 
   // 1. Leitura de respostas
   for (const t of ['1/2', '2/4', '0,5', '0.5', ' 0,50 ', '-1/-2', '.5']) ok(igual(lerResposta(t) || {}, fr(1, 2)), 'lê "' + t + '" como 1/2');
@@ -55,7 +66,7 @@
     const bom = Array(10).fill({ tempo: 5, segundos: 5, certa: true }), r2 = tentar(() => NEXO.duelo.noMeuRitmo(bom.concat(ruim))); ok(r2.ritmo === 1, 'No meu ritmo: usa só as entradas boas', typeof r2 === 'string' ? r2 : ''); }
 
   // 2. Avaliador conferido com valores conhecidos
-  for (const [t, n] of [['-3^2', -9n], ['(-3)^2', 9n], ['2+3*4', 14n], ['120-(80-15)', 55n], ['10-4-3', 3n], ['5-(-2)*3', 11n]]) ok(avaliar(t)[0] === n, 'avaliador: ' + t + ' = ' + n);
+  for (const [t, n] of [['-3^2', -9n], ['(-3)^2', 9n], ['2+3*4', 14n], ['120-(80-15)', 55n], ['10-4-3', 3n], ['5-(-2)*3', 11n], ['12:3*2', 8n], ['6/2/3', 1n], ['8^(2/3)', 4n], ['4^(-1)*8', 2n], ['raiz(49)+raiz3(-8)', 5n], ['abs(-7)', 7n], ['0.5*6', 3n], ['-6/2', -3n]]) ok(avaliar(t)[0] === n && avaliar(t)[1] === 1n, 'avaliador: ' + t + ' = ' + n);
 
   // 3. Mil exercícios de cada tipo, divididos entre os três níveis
   for (const m of NEXO.motor.modulos.values()) for (const t of m.tipos) {
@@ -68,6 +79,9 @@
         textos.add((e.expr || '') + e.enunciado + (e.linhas || ''));
         if (e.dicas.length !== 3 || e.dicas.some((d) => !d)) falha('não tem 3 dicas');
         if (/undefined|NaN|\[object/.test(JSON.stringify(e))) falha('texto quebrado');
+        for (const f of [e.expr, ...e.passos.map((q) => q.expr), ...(e.linhas || []), ...(e.opcoes || []).map((o) => o.expr)]) if (f) NEXO.expr.ler(f);
+        for (const x of textosDe([e.enunciado, e.dicas, e.porque, e.passos.map((q) => q.porque), (e.erros || []).map((q) => [q.titulo, q.porque]), (e.opcoes || []).map((o) => [o.texto, o.titulo, o.porque])])) conferirTexto(x).forEach(falha);
+        if (t.conceitual && !e.conceito) falha('pergunta sem conceito');
         if (/−−|--|\+-/.test((e.expr || '') + e.passos.map((q) => q.expr).join(' ') + (e.linhas || []).join(' '))) falha('dois sinais seguidos');
         if (e.formato === 'numero') {
           const v = e.dados && 'R' in e.dados ? [BigInt(e.dados.R) + BigInt(e.dados.D) - BigInt(e.dados.C) - BigInt(e.dados.F), 1n] : avaliar(e.expr);
@@ -99,6 +113,65 @@
     if (max > 10000) ok(false, `${t.id}: números grandes demais`);
     if (t.conceitual) ok(textos.size === t.total, `${t.id}: todas as ${t.total} perguntas aparecem`);
   }
+
+  // 3b. Marcação das fórmulas e conteúdo fixo de cada módulo
+  for (const [t, fala] of [['-3^2', 'menos 3 ao quadrado'], ['(x^2-9)/(x-3)', 'fração: x ao quadrado menos 9, sobre x menos 3, fim da fração'], ['2*x', '2 x'], ['x^(1/2)=raiz(x)', 'x elevado a 1 sobre 2 é igual a raiz quadrada de x'], ['0.5*f(x+h)', '0 vírgula 5 vezes f de x mais h'], ['h->0', 'h tende a 0']]) ok(tentar(() => NEXO.expr.falar(t)) === fala, 'lê em voz alta ' + t, tentar(() => NEXO.expr.falar(t)));
+  for (const t of ['', '2+', '(3', '3)', '2**3', 'x^', '3 4', '1.']) ok(String(tentar(() => NEXO.expr.ler(t))).startsWith('exceção'), 'fórmula inválida "' + t + '" é recusada');
+  for (const [n, d, x] of [[-3, 4, '-0.75'], [1, 3, '1/3'], [5, 1, '5'], [1, 40, '0.025'], [-7, 2, '-3.5']]) ok(NEXO.num.paraExpr(fr(n, d), true) === x, `decimal ${n}/${d}`, NEXO.num.paraExpr(fr(n, d), true));
+  for (const m of NEXO.motor.modulos.values()) {
+    const ruins = [], ids = new Set(m.tipos.map((t) => t.id));
+    for (const t of textosDe({ a: m.entender, b: m.exemplos, c: m.empresa, d: m.calculo })) ruins.push(...conferirTexto(t));
+    for (const x of m.exemplos) {
+      if (!x.enunciado || !x.erro || !x.confere || !x.passos.length) ruins.push('exemplo incompleto: ' + x.titulo);
+      if (x.expr && !x.livre) for (const q of x.passos) for (const [vx, vy] of [[3n, 7n], [-5n, 2n], [11n, 13n]]) { const v = { x: [vx, 1n], a: [vx, 1n], b: [vy, 1n], h: [vy, 1n], q: [vx, 1n], y: [vy, 1n] }; if (!mesmo(avaliar(x.expr, v), avaliar(q.expr, v))) ruins.push(`exemplo "${x.titulo}" muda de valor em ${q.expr}`); }
+      for (const t of x.tipos) if (!ids.has(t)) ruins.push('exemplo de tipo inexistente: ' + t);
+    }
+    for (const t of ids) if (!m.exemplos.some((x) => x.tipos.includes(t))) ruins.push('tipo sem exemplo: ' + t);
+    for (const t of [...m.empresa.tipos, m.calculo.tipo]) if (!ids.has(t)) ruins.push('tipo inexistente: ' + t);
+    ok(!ruins.length, `${m.id}: explicações e exemplos conferidos`, ruins.slice(0, 4).join(' | '));
+  }
+
+  // 3c. Domínio, relógio e perguntas conceituais: casos positivos, negativos e de fronteira
+  { const P = NEXO.progresso, K = NEXO.config.chaveProgresso, T = NEXO.motor.modulos.get('m01').tipos.map((t) => t.id).filter((t) => t !== 'por-que'), D1 = '2026-01-31', D2 = '2026-02-01', D3 = '2026-02-02';
+    const limpa = (dado) => { try { localStorage.removeItem(K); if (dado !== undefined) localStorage.setItem(K, typeof dado === 'string' ? dado : JSON.stringify(dado)); } catch (_) { /* sem armazenamento */ } P.reabrir(); };
+    const faz = (tipos, dia, extra = {}) => tipos.forEach((t) => P.registrar('m01', t, { limpo: true, ...extra }, dia));
+    const caso = (nome, f, espera) => { limpa(); f(); const e = P.estado('m01'); ok(e === espera, 'domínio: ' + nome, e); };
+    caso('nada feito', () => {}, 'novo');
+    caso('6 tipos no dia 1 e 1 no dia 2 não bastam', () => { faz(T.slice(0, 6), D1); faz(T.slice(0, 1), D2); }, 'estudo');
+    caso('6 tipos no dia 1 e 2 no dia 2 não bastam', () => { faz(T.slice(0, 6), D1); faz(T.slice(0, 2), D2); }, 'estudo');
+    caso('3 e 3 tipos diferentes, em dois dias, bastam', () => { faz(T.slice(0, 3), D1); faz(T.slice(3, 6), D2); }, 'dominado');
+    caso('6 tipos e revisão de 3 no outro dia bastam', () => { faz(T.slice(0, 6), D1); faz(T.slice(0, 3), D2); }, 'dominado');
+    caso('5 tipos em dois dias não bastam', () => { faz(T.slice(0, 5), D1); faz(T.slice(0, 5), D2); }, 'estudo');
+    caso('8 tipos em um dia só não bastam', () => faz(T, D1), 'estudo');
+    caso('2 tipos por dia em três dias não bastam', () => { faz(T.slice(0, 2), D1); faz(T.slice(2, 4), D2); faz(T.slice(4, 6), D3); }, 'estudo');
+    caso('repetir o mesmo tipo três vezes conta como um', () => { faz(T.slice(0, 6), D1); faz([T[0], T[0], T[0]], D2); }, 'estudo');
+    caso('acertos com dica não contam', () => { faz(T.slice(0, 6), D1); T.slice(0, 3).forEach((t) => P.registrar('m01', t, { limpo: false }, D2)); }, 'estudo');
+    const pq = (c, dia) => P.registrar('m01', 'por-que', { limpo: true, conceito: c }, dia);
+    caso('uma só pergunta conceitual, repetida, não fecha o sexto tipo', () => { faz(T.slice(0, 5), D1); faz(T.slice(0, 3), D2); pq('ordem', D1); pq('ordem', D2); }, 'estudo');
+    caso('duas perguntas conceituais diferentes fecham o sexto tipo', () => { faz(T.slice(0, 5), D1); faz(T.slice(0, 3), D2); pq('ordem', D1); pq('tirar-divida', D2); }, 'dominado');
+    limpa(); faz(T.slice(0, 6), D1); faz(T.slice(0, 3), D2); P.reabrir(); ok(!P.persiste || P.estado('m01') === 'dominado', 'domínio: continua depois de fechar e abrir');
+    limpa({ versao: 1, modulos: { m01: { tipos: Object.fromEntries(T.map((t) => [t, { feitos: 4, limpos: 4, calma: 4 }])), partes: { calma: true }, dias: [D1, D2] } } }); ok(P.estado('m01') === 'estudo' && !P.prontoParaRelogio('m01'), 'histórico antigo, sem data por tipo, não dá domínio nem relógio'); faz(T.slice(0, 3), D1); faz(T.slice(3, 6), D2); ok(P.estado('m01') === 'dominado', 'histórico antigo aceita registros novos');
+    for (const ruim of [{ m01: 3 }, { m01: { tipos: null, partes: null } }, { m01: { tipos: { ordem: 'x', mental: null, lucro: { limpos: 'a', dias: 'b', emCalma: -3, conceitos: 7 } }, partes: {} } }, { m01: { tipos: Object.fromEntries(T.map((t) => [t, { limpos: 9, dias: ['2026-02-30', '2026-13-01', 'ontem', null, 5] }])), partes: {} } }, { m01: [] }]) {
+      limpa({ versao: 1, modulos: ruim }); const r = tentar(() => { const e = P.estado('m01'), q = P.resumo('m01'), c = P.prontoParaRelogio('m01'); faz(['ordem'], D1); return e !== 'dominado' && !c && q.dias === 0 && P.evidencias('m01').limpos.includes('ordem'); }); ok(r === true, 'progresso estragado não quebra nem dá domínio: ' + JSON.stringify(ruim).slice(0, 60), String(r)); }
+    const relogio = (nome, lista, espera) => { limpa(); lista.forEach(([t, calma, limpo = true]) => P.registrar('m01', t, { limpo, calma }, D1)); ok(P.prontoParaRelogio('m01') === espera, 'relógio: ' + nome); };
+    relogio('5 acertos em 3 tipos liberam', [['ordem', 1], ['ordem', 1], ['mental', 1], ['mental', 1], ['lucro', 1]], true);
+    relogio('4 acertos em 4 tipos não liberam', [['ordem', 1], ['mental', 1], ['lucro', 1], ['soma-sinais', 1]], false);
+    relogio('5 acertos do mesmo tipo não liberam', Array(5).fill(['ordem', 1]), false);
+    relogio('5 acertos em 2 tipos não liberam', [['ordem', 1], ['ordem', 1], ['ordem', 1], ['mental', 1], ['mental', 1]], false);
+    relogio('Na empresa não substitui Com calma', [['ordem', 1], ['ordem', 1], ['mental', 1], ['mental', 1], ['lucro', 0], ['lucro', 0]], false);
+    // Dado local estranho não libera o relógio
+    const cru = (nome, tipos, espera) => { limpa({ versao: 1, modulos: { m01: { tipos, partes: {} } } }); const r = tentar(() => P.prontoParaRelogio('m01')); ok(r === espera, 'relógio: ' + nome, String(r)); }, c = (emCalma) => ({ feitos: 9, limpos: 9, emCalma });
+    cru('três tipos desconhecidos não liberam', { inventado: c(5), outro: c(5), mais: c(5) }, false);
+    cru('dois tipos válidos e um desconhecido não liberam', { ordem: c(5), mental: c(5), inventado: c(5) }, false);
+    cru('os acertos de um tipo desconhecido não somam', { ordem: c(1), mental: c(1), lucro: c(1), inventado: c(9) }, false);
+    cru('valores malformados não contam', { ordem: c('9'), mental: c(-3), lucro: c(null), 'soma-sinais': c(1.5), 'produto-sinais': [], 'potencia-sinal': 7, 'achar-erro': c(Infinity) }, false);
+    cru('dois válidos e um malformado não liberam', { ordem: c(4), mental: c(4), lucro: c('4') }, false);
+    cru('três válidos liberam mesmo com lixo ao lado', { ordem: c(2), mental: c(2), lucro: c(1), inventado: 'x', 'por-que': null }, true);
+    cru('nome herdado de objeto não conta', { ordem: c(3), mental: c(3), constructor: c(3), toString: c(3) }, false);
+    ok(tentar(() => P.prontoParaRelogio('m99')) === false, 'relógio: módulo inexistente não libera');
+    relogio('acertos com dica não liberam', [['ordem', 1], ['ordem', 1], ['mental', 1], ['mental', 1], ['lucro', 1, false]], false);
+    ok(P.hoje(new Date(2026, 0, 31, 23, 59)) === D1 && P.hoje(new Date(2026, 1, 1, 0, 0)) === D2, 'a data muda à meia-noite do aparelho');
+    limpa(); }
 
   // 4. Duelo rápido
   const D = NEXO.duelo, jogar = (pt, perfil, s) => pt.contas.map((e) => ({ tempo: Math.max(1.5, e.segundos * perfil.ritmo * (0.7 + 0.6 * s.real())), resposta: s.real() < perfil.acerto ? mostrar(e.resposta) : 'x' }));

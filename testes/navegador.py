@@ -41,8 +41,17 @@ def rodar(caso):
             if cel:
                 for t in valor: g.click(f'.teclado .tecla:text-is("{t}")')
             else: g.fill('#resposta', valor)
+        mostrados = {}  # tipos cujo exemplo já apareceu resolvido, por página
+        def exemplos(g):
+            g.wait_for_selector('.exercicio, .exemplo.visto, .placar-final')
+            while g.locator('.exemplo.visto').count():
+                x = g.locator('.exemplo.visto'); tipos = x.get_attribute('data-tipos').split(); ok(x.is_visible() and x.locator('.passos li').first.is_visible() and x.locator('.cuidado').is_visible(), f'exemplo de {tipos} resolvido e visível')
+                ok(g.locator('#resposta, .opcao').count() == 0, f'exercício junto do primeiro exemplo de {tipos}'); ok(g.evaluate(SOBRA) <= 0, f'sobra no exemplo de {tipos}'); c = g.evaluate(CONTRASTE); ok(not c, f'contraste no exemplo de {tipos}: {c}')
+                if not mostrados.get(g): g.screenshot(path=str(FOTOS / f'{caso}-exemplo.png'), full_page=True)
+                novo = not set(tipos) <= mostrados.setdefault(g, set()); ok(novo, f'exemplo de {tipos} repetido'); mostrados[g].update(tipos); g.click('text=Agora é a minha vez'); g.wait_for_selector('.exercicio')
+        def ver_ordem(g): e = g.evaluate(CERTA); ok(e['t'] in mostrados.get(g, ()), f'{e["t"]}: primeira tentativa antes do exemplo'); return e
         def resolver(g, cel, errar=False):
-            e = g.evaluate(CERTA)
+            exemplos(g); e = ver_ordem(g)
             if e['f'] == 'numero':
                 if errar and e['erro']:
                     responder(g, e['erro'], cel); g.click('.resposta .btn'); ok(g.locator('.retorno.errado p').first.inner_text() != '', 'erro sem explicação')
@@ -101,19 +110,19 @@ def rodar(caso):
                 ir(g, r); s = g.evaluate(SOBRA); ok(s <= 0, f'sobra lateral de {s}px em /{r}'); c = g.evaluate(CONTRASTE); ok(not c, f'contraste em /{r}: {c}')
                 ok(g.locator('h1').count() == 1, f'um h1 em /{r}')
             # Entender: ficha, arraste e teclado
-            ir(g, 'm01/entender'); g.click('.ficha.divida >> nth=0'); ok('O saldo subiu' in g.inner_text('.leitura >> nth=0'), 'tirar dívida não subiu o saldo')
-            g.focus('.alca'); [g.keyboard.press('ArrowLeft') for _ in range(4)]; ok(g.get_attribute('.alca', 'aria-valuenow') == '-2', 'fator pelo teclado')
-            g.locator('.arrasta').scroll_into_view_if_needed(); q = g.locator('.arrasta').bounding_box(); y = q['y'] + q['height'] * .66
-            g.mouse.move(q['x'] + q['width'] * .5, y); g.mouse.down(); g.mouse.move(q['x'] + q['width'] * .84, y, steps=4); g.mouse.up(); ok(g.get_attribute('.alca', 'aria-valuenow') == '3', 'fator pelo arraste')
+            ir(g, 'm01/entender'); g.focus('input[aria-label="Dívidas"]'); [g.keyboard.press('ArrowRight') for _ in range(5)]; ok('sobram 2 unidades do lado negativo' in g.inner_text('.leitura >> nth=0'), 'pares pelo teclado'); g.click('.ficha.divida >> nth=0'); ok('O saldo subiu' in g.inner_text('.leitura >> nth=1'), 'tirar dívida não subiu o saldo')
+            g.focus('.alca >> nth=0'); [g.keyboard.press('ArrowLeft') for _ in range(4)]; ok(g.get_attribute('.alca >> nth=0', 'aria-valuenow') == '-2', 'fator pelo teclado')
+            g.locator('.arrasta >> nth=0').scroll_into_view_if_needed(); q = g.locator('.arrasta >> nth=0').bounding_box(); y = q['y'] + q['height'] * .66
+            g.mouse.move(q['x'] + q['width'] * .5, y); g.mouse.down(); g.mouse.move(q['x'] + q['width'] * .84, y, steps=4); g.mouse.up(); ok(g.get_attribute('.alca >> nth=0', 'aria-valuenow') == '3', 'fator pelo arraste')
             g.screenshot(path=str(FOTOS / f'{caso}-entender.png')); g.click('.opcao-curta >> nth=1'); g.click('text=Praticar com calma')
             # Treino antes de "Com calma": sem relógio
             ir(g, 'm01/treino'); ok('sem relógio' in g.inner_text('main'), 'treino deveria começar sem relógio'); g.click('text=Começar')
             for k in range(15):
-                e = g.evaluate(CERTA); responder(g, e['erro'] if k == 2 and e['erro'] else e['r'], cel); g.click('.resposta .btn')
+                exemplos(g); e = ver_ordem(g); responder(g, e['erro'] if k == 2 and e['erro'] else e['r'], cel); g.click('.resposta .btn')
                 if g.locator('.retorno.errado').count(): g.click('text=Continuar')
             ok(g.locator('.placar-final').count() == 1, 'fim do treino sem relógio')
             # As partes com exercícios
-            ir(g, 'm01/calma'); g.screenshot(path=str(FOTOS / f'{caso}-exercicio.png')); v = etapa(g, cel, (0, 6), (6, 'retorno')); ok(len(set(v)) == 9, f'com calma deveria ter 9 tipos, teve {len(set(v))}')
+            ir(g, 'm01/calma'); exemplos(g); ok(g.locator('text=Rever o exemplo resolvido').count() == 1, 'exemplo disponível no exercício'); g.screenshot(path=str(FOTOS / f'{caso}-exercicio.png')); v = etapa(g, cel, (0, 6), (6, 'retorno')); ok(len(set(v)) == 9, f'com calma deveria ter 9 tipos, teve {len(set(v))}')
             ok('Vale revisar' in g.inner_text('main'), 'fim da etapa não mostra o que travou'); g.screenshot(path=str(FOTOS / f'{caso}-fim-etapa.png'))
             for r, n in [('desafio', 6), ('empresa', 5), ('calculo', 3)]: ir(g, 'm01/' + r); v = etapa(g, cel, (1,)); ok(len(v) == n, f'{r}: {len(v)} exercícios')
             # Treino com relógio, que para durante a explicação
@@ -136,7 +145,7 @@ def rodar(caso):
                 if nivel == 'calouro': g.screenshot(path=str(FOTOS / f'{caso}-fim-duelo.png'), full_page=True); ok(not g.evaluate(CONTRASTE), f'contraste no fim do duelo {g.evaluate(CONTRASTE)}')
             # Progresso continua depois de recarregar; dominado exige outro dia
             ir(g, ''); ok(g.locator('.predio.estudo').count() == 1, 'campus sem módulo em estudo')
-            g.evaluate("NEXO.progresso.registrar('m01', 'ordem', { limpo: true }, '2001-01-01')"); ir(g, ''); ok(g.locator('.predio.dominado').count() == 1 and '1 de 11' in g.inner_text('.indicador'), 'domínio em dois dias'); g.screenshot(path=str(FOTOS / f'{caso}-dominado.png'))
+            um_dia = "(l) => l.forEach((t) => NEXO.progresso.registrar('m01', t, { limpo: true }, '2001-01-01'))"; g.evaluate(um_dia, ['ordem']); ir(g, ''); ok(g.locator('.predio.dominado').count() == 0, 'um tipo no segundo dia não deveria bastar'); g.evaluate(um_dia, ['ordem', 'mental', 'lucro']); ir(g, ''); ok(g.locator('.predio.dominado').count() == 1 and '1 de 11' in g.inner_text('.indicador'), 'domínio em dois dias'); g.screenshot(path=str(FOTOS / f'{caso}-dominado.png'))
         else:
             # Larguras pequenas, armazenamento bloqueado ou estragado, teclado, dados e tema
             for larg in (360, 768, 981):
@@ -147,7 +156,7 @@ def rodar(caso):
                     # Todas as fórmulas longas do módulo cabem
                     for tipo in ('parenteses-passo', 'achar-erro', 'por-que', 'lucro'):
                         for nivel in (1, 2, 3):
-                            g.evaluate(f"NEXO.motor.gerarOriginal ??= NEXO.motor.gerar; NEXO.motor.gerar = (m, t, n, s) => NEXO.motor.gerarOriginal(m, '{tipo}', {nivel}, s); location.hash = '#/m01'"); g.wait_for_selector('.partes'); g.evaluate("location.hash = '#/m01/calma'"); g.wait_for_selector('.exercicio'); s = g.evaluate(SOBRA); ok(s <= 0, f'{tipo} nível {nivel}: sobra de {s}px')
+                            g.evaluate(f"NEXO.motor.gerarOriginal ??= NEXO.motor.gerar; NEXO.motor.gerar = (m, t, n, s) => NEXO.motor.gerarOriginal(m, '{tipo}', {nivel}, s); location.hash = '#/m01'"); g.wait_for_selector('.partes'); g.evaluate("location.hash = '#/m01/calma'"); g.wait_for_selector('.exercicio, .exemplo.visto'); exemplos(g); s = g.evaluate(SOBRA); ok(s <= 0, f'{tipo} nível {nivel}: sobra de {s}px')
                             if nivel == 3: g.screenshot(path=str(FOTOS / f'limites-{tipo}.png'))
             g = pagina(False, False); g.add_init_script("Object.defineProperty(window, 'localStorage', { get() { throw new Error('bloqueado'); } })"); ir(g, 'm01/calma'); etapa(g, False); ir(g, 'ajustes')
             g.evaluate("NEXO.progresso.tema('claro')"); g.evaluate("location.hash = '#/'"); g.wait_for_selector('.campus'); g.evaluate("location.hash = '#/ajustes'"); g.wait_for_selector('fieldset'); ok('não permite guardar' in g.inner_text('main'), 'aviso de armazenamento bloqueado')
@@ -162,6 +171,10 @@ def rodar(caso):
             for _ in range(30):
                 g.keyboard.press('Tab')
                 if (g.evaluate("document.activeElement.getAttribute('href')") or '') == '#/m01/calma': break
+            g.keyboard.press('Enter'); g.wait_for_selector('.exemplo.visto')
+            for _ in range(12):
+                g.keyboard.press('Tab')
+                if g.evaluate("document.activeElement.textContent") == 'Agora é a minha vez': break
             g.keyboard.press('Enter'); g.wait_for_selector('#resposta'); e = g.evaluate(CERTA); g.keyboard.type('abc'); g.keyboard.press('Enter'); ok('Digite um número' in g.inner_text('#aviso'), 'texto inválido'); g.keyboard.press('Control+A'); g.keyboard.type(e['r'].replace('−', '-')); g.keyboard.press('Enter'); g.wait_for_selector('.retorno.certo'); g.keyboard.press('Enter')
             ok(g.inner_text('.contador') == '2 de 9', 'teclado não avançou')
             ok(g.evaluate("NEXO.progresso.abrir().modulos.m01.tipos['soma-sinais'].limpos") == 1, 'texto inválido contou como erro')

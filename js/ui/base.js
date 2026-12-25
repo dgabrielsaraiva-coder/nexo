@@ -15,25 +15,42 @@
     return e;
   }
 
-  const milhar = (n) => n.replace(/\B(?=(\d{3})+$)/g, '.');
-  // Transforma "12-(-5)^2" em texto matemático na tela, com leitura por extenso para leitor de tela.
+  const milhar = (n) => { const [a, b] = n.split('.'); return a.replace(/\B(?=(\d{3})+$)/g, '.') + (b ? ',' + b : ''); };
+  const { ler, semGrupo } = NEXO.expr, falar = NEXO.expr.falar;
+  // Desenha a fórmula na tela, com leitura por extenso para leitor de tela.
   function formula(expr, classe = '') {
-    const e = h('span', { class: 'formula ' + classe, role: 'img', 'aria-label': falar(expr) });
-    const partes = expr.match(/\d+|\^\d+|./g);
-    partes.forEach((p, i) => {
-      if (p[0] === '^') e.append(h('sup', null, p.slice(1)));
-      else if (/^\d/.test(p)) e.append(milhar(p));
-      else if (/[a-z]/.test(p)) e.append(h('i', null, p));
-      else if (p === '*') { if (!/^[a-z]/.test(partes[i + 1])) e.append(h('span', { class: 'op' }, '·'), h('wbr')); } // 2*x vira 2x
-      else if ((p === '+' || p === '-') && i > 0 && partes[i - 1] !== '(') e.append(h('wbr'), h('span', { class: 'op largo' }, p === '-' ? '−' : '+'));
-      else e.append(p === '-' ? '−' : p);
-    });
-    return e;
+    const arvore = ler(expr);
+    return h('span', { class: 'formula ' + classe, role: 'img', 'aria-label': falar(arvore) }, desenhar(arvore, true));
   }
-  function falar(expr) {
-    return expr.replace(/\^2/g, ' ao quadrado ').replace(/\^(\d+)/g, ' elevado a $1 ').replace(/\*(?=[a-z])/g, ' ').replace(/\*/g, ' vezes ')
-      .replace(/\+/g, ' mais ').replace(/-/g, ' menos ').replace(/\(/g, ' abre parênteses ').replace(/\)/g, ' fecha parênteses ').replace(/\s+/g, ' ').trim();
+  const sinal = (t, largo) => h('span', { class: largo ? 'op largo' : 'op' }, t);
+  const TELA = { '+': '+', '-': '−', '=': '=', '<': '<', '>': '>', '<=': '≤', '>=': '≥', '->': '→' };
+  const inicio = (n) => (n.t === 'potencia' ? inicio(n.a) : n);
+  // 2*x vira 2x, mas 2*3 e x*x ficam com o ponto.
+  const semPonto = (a, b) => ['letra', 'funcao', 'raiz', 'raiz3'].includes(inicio(b).t) && !(inicio(a).t === 'letra' && inicio(a).v === inicio(b).v);
+  function desenhar(n, quebra) { // quebra: a linha pode ser dividida antes de um sinal
+    const d = (x) => desenhar(x, false), raiz = (x, indice) => h('span', { class: 'raiz' }, indice ? h('sup', { class: 'indice' }, indice) : null, '√', h('span', { class: 'radicando' }, d(x)));
+    switch (n.t) {
+      case 'numero': return milhar(n.v);
+      case 'letra': return h('i', null, n.v);
+      case 'funcao': return [h('i', null, n.v), '(', d(n.a), ')'];
+      case 'grupo': return ['(', desenhar(n.a, quebra), ')'];
+      case 'menos': return ['−', d(n.a)];
+      case 'potencia': return [d(n.a), h('sup', null, d(semGrupo(n.b)))];
+      case 'fracao': return h('span', { class: 'frac' }, h('span', null, d(semGrupo(n.a))), h('span', null, d(semGrupo(n.b))));
+      case 'raiz': return raiz(n.a);
+      case 'raiz3': return raiz(n.a, '3');
+      case 'abs': return ['|', d(n.a), '|'];
+      default: return n.nos.map((x, i) => {
+        if (!i) return desenhar(x, quebra);
+        const s = n.sinais[i - 1], q = quebra ? h('wbr') : null;
+        if (s === '*') return semPonto(n.nos[i - 1], x) ? d(x) : [sinal('·'), q, d(x)];
+        if (s === ':') return [sinal('÷', true), q, d(x)];
+        return [q, sinal(TELA[s], true), desenhar(x, quebra)];
+      });
+    }
   }
+  // Texto comum com fórmulas entre crases: rico('some `1/2` e `x^2`').
+  const rico = (t) => String(t).split('`').map((x, i) => (i % 2 ? formula(x) : x.replace(/R\$ /g, 'R$\u00a0')));
 
   const toque = () => globalThis.matchMedia('(pointer: coarse)').matches;
   // Campo de resposta com teclado próprio em telas de toque, porque alguns celulares escondem o sinal de menos.
@@ -93,5 +110,5 @@
   const semente = () => (globalThis.crypto && crypto.getRandomValues ? crypto.getRandomValues(new Uint32Array(1))[0] : Date.now()) >>> 0;
   const segundos = (v) => v.toFixed(1).replace('.', ',') + ' s';
 
-  NEXO.ui = { h, formula, falar, campoResposta, icone, selo, NOMES_ESTADO, logo, noves, botao, voltar, semente, segundos, toque };
+  NEXO.ui = { h, formula, rico, falar, campoResposta, icone, selo, NOMES_ESTADO, logo, noves, botao, voltar, semente, segundos, toque };
 })(globalThis.NEXO);

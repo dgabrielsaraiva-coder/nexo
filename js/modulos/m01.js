@@ -196,18 +196,18 @@
   };
 
   const PORQUES = [
-    { enunciado: 'Por que tirar uma dívida de R$ 5 aumenta o saldo em R$ 5?', certa: 'Porque o saldo já contava com essa dívida, e ela deixou de pesar.', erradas: [['Porque dois sinais de menos sempre dão mais.', 'A frase é uma regra decorada e falha na soma', 'Em −2 − 3 há dois sinais de menos e o resultado é −5. O que importa é retirar algo negativo.'], ['Porque o valor absoluto de uma dívida é positivo.', 'O valor absoluto não explica a mudança', 'O saldo sobe porque a dívida foi retirada, e não porque o número perdeu o sinal.']] },
-    { enunciado: 'Por que (−2)·(−3) é positivo?', certa: 'Porque (−2)·3 + (−2)·(−3) precisa dar (−2)·0, que é zero. Como a primeira parte vale −6, a segunda vale 6.', erradas: [['Porque todo produto de números iguais em sinal é maior que os fatores.', 'Tamanho não decide o sinal', 'Por exemplo, 0,5·0,5 = 0,25 é menor que os fatores. O sinal vem de manter a distributiva funcionando.'], ['Porque os dois sinais se juntam e formam o desenho de um +.', 'Isso é um truque visual', 'O desenho ajuda a lembrar, mas não explica. A razão é manter a distributiva válida também para negativos.']] },
-    { enunciado: 'Por que −3² é diferente de (−3)²?', certa: 'Porque, sem parênteses, o expoente vale só para o 3; o menos é aplicado depois.', erradas: [['Porque números negativos não podem ser elevados ao quadrado.', 'Negativos têm quadrado', '(−3)·(−3) = 9 é uma conta normal. A diferença está no que o expoente alcança.'], ['Porque −3² tem uma conta a menos para fazer.', 'A quantidade de contas não é o motivo', 'O que muda é a base da potência: 3 em um caso e −3 no outro.']] },
-    { enunciado: 'Por que a multiplicação vem antes da soma em 2 + 3·4?', certa: 'Porque 3·4 resume 4 + 4 + 4. Trocando, a conta é 2 + 4 + 4 + 4.', erradas: [['Porque a multiplicação dá sempre um número maior.', 'Nem sempre é maior', '3·0,5 = 1,5 é menor que 3 + 0,5. A ordem vem do significado: 3·4 é uma soma resumida.'], ['Porque a multiplicação aparece mais à direita.', 'A posição não decide', 'Em 3·4 + 2, a multiplicação está à esquerda e também vem primeiro.']] },
-    { enunciado: 'Por que, em 100 − (30 − 5), o 5 passa a ser somado quando se tiram os parênteses?', certa: 'Porque tirar 30 é tirar 5 a mais do que se devia; é preciso devolver esses 5.', erradas: [['Porque o sinal alterna a cada número da conta.', 'Os sinais não se alternam por posição', 'Em 100 − (30 + 5), os dois ficam com menos: 100 − 30 − 5. O sinal depende do que está dentro.'], ['Porque o 5 é o menor número da conta.', 'O tamanho não importa', 'Em 100 − (5 − 30), é o 30 que passa a ser somado. O que conta é o sinal de cada parcela.']] },
-    { enunciado: 'Por que 48 + 29 pode virar 48 + 30 − 1?', certa: 'Porque 29 é 30 − 1. O valor é o mesmo, só foi escrito de outro jeito.', erradas: [['Porque uma diferença de 1 não altera o resultado.', 'Uma unidade altera, sim', 'Se o 1 não fosse devolvido, a soma daria 78 em vez de 77.'], ['Porque sempre se pode arredondar uma soma.', 'Arredondar sozinho muda o valor', 'O truque funciona porque o excesso é devolvido logo depois.']] },
+    { conceito: 'tirar-divida', enunciado: 'Por que tirar uma dívida de R$ 5 aumenta o saldo em R$ 5?', certa: 'Porque o saldo já contava com essa dívida, e ela deixou de pesar.', erradas: [['Porque dois sinais de menos sempre dão mais.', 'A frase é uma regra decorada e falha na soma', 'Em −2 − 3 há dois sinais de menos e o resultado é −5. O que importa é retirar algo negativo.'], ['Porque o valor absoluto de uma dívida é positivo.', 'O valor absoluto não explica a mudança', 'O saldo sobe porque a dívida foi retirada, e não porque o número perdeu o sinal.']] },
+    { conceito: 'negativo-vezes-negativo', enunciado: 'Por que (−2)·(−3) é positivo?', certa: 'Porque (−2)·3 + (−2)·(−3) precisa dar (−2)·0, que é zero. Como a primeira parte vale −6, a segunda vale 6.', erradas: [['Porque todo produto de números iguais em sinal é maior que os fatores.', 'Tamanho não decide o sinal', 'Por exemplo, 0,5·0,5 = 0,25 é menor que os fatores. O sinal vem de manter a distributiva funcionando.'], ['Porque os dois sinais se juntam e formam o desenho de um +.', 'Isso é um truque visual', 'O desenho ajuda a lembrar, mas não explica. A razão é manter a distributiva válida também para negativos.']] },
+    { conceito: 'alcance-do-expoente', enunciado: 'Por que −3² é diferente de (−3)²?', certa: 'Porque, sem parênteses, o expoente vale só para o 3; o menos é aplicado depois.', erradas: [['Porque números negativos não podem ser elevados ao quadrado.', 'Negativos têm quadrado', '(−3)·(−3) = 9 é uma conta normal. A diferença está no que o expoente alcança.'], ['Porque −3² tem uma conta a menos para fazer.', 'A quantidade de contas não é o motivo', 'O que muda é a base da potência: 3 em um caso e −3 no outro.']] },
+    { conceito: 'ordem', enunciado: 'Por que a multiplicação vem antes da soma em 2 + 3·4?', certa: 'Porque 3·4 resume 4 + 4 + 4. Trocando, a conta é 2 + 4 + 4 + 4.', erradas: [['Porque a multiplicação dá sempre um número maior.', 'Nem sempre é maior', '3·0,5 = 1,5 é menor que 3 + 0,5. A ordem vem do significado: 3·4 é uma soma resumida.'], ['Porque a multiplicação aparece mais à direita.', 'A posição não decide', 'Em 3·4 + 2, a multiplicação está à esquerda e também vem primeiro.']] },
+    { conceito: 'menos-no-parentese', enunciado: 'Por que, em 100 − (30 − 5), o 5 passa a ser somado quando se tiram os parênteses?', certa: 'Porque tirar 30 é tirar 5 a mais do que se devia; é preciso devolver esses 5.', erradas: [['Porque o sinal alterna a cada número da conta.', 'Os sinais não se alternam por posição', 'Em 100 − (30 + 5), os dois ficam com menos: 100 − 30 − 5. O sinal depende do que está dentro.'], ['Porque o 5 é o menor número da conta.', 'O tamanho não importa', 'Em 100 − (5 − 30), é o 30 que passa a ser somado. O que conta é o sinal de cada parcela.']] },
+    { conceito: 'compensar', enunciado: 'Por que 48 + 29 pode virar 48 + 30 − 1?', certa: 'Porque 29 é 30 − 1. O valor é o mesmo, só foi escrito de outro jeito.', erradas: [['Porque uma diferença de 1 não altera o resultado.', 'Uma unidade altera, sim', 'Se o 1 não fosse devolvido, a soma daria 78 em vez de 77.'], ['Porque sempre se pode arredondar uma soma.', 'Arredondar sozinho muda o valor', 'O truque funciona porque o excesso é devolvido logo depois.']] },
   ];
   const porque = {
     id: 'por-que', nome: 'Por que funciona?', formato: 'escolha', rapido: false, conceitual: true, total: PORQUES.length,
     gerar(s) {
       const q = s.um(PORQUES);
-      return { enunciado: q.enunciado, opcoes: [{ texto: q.certa, certa: true }, ...q.erradas.map(([texto, titulo, pq]) => ({ texto, titulo, porque: pq }))],
+      return { conceito: q.conceito, enunciado: q.enunciado, opcoes: [{ texto: q.certa, certa: true }, ...q.erradas.map(([texto, titulo, pq]) => ({ texto, titulo, porque: pq }))],
         dicas: ['Teste cada frase com um exemplo pequeno.', 'Desconfie de regras que só dizem "sempre".', 'Procure a frase que explica o motivo, e não a que descreve o resultado.'], passos: [] };
     },
   };
@@ -217,10 +217,15 @@
     tipos: [somaSinais, produtoSinais, potenciaSinal, ordem, mental, proximo, acharErro, lucro, porque],
     // Conteúdo das telas. Os objetos ficam em js/ui/objetos.js.
     entender: [
-      { titulo: 'Tirar uma dívida faz o saldo subir', texto: 'O saldo soma ganhos e dívidas. Se uma dívida sai da lista, ela para de pesar, e o saldo sobe. Por isso subtrair um número negativo é o mesmo que somar.',
-        objeto: 'fichas', dados: { valores: [8, -5, -3, 4] }, experimente: 'Tire a dívida de 5 e veja para que lado o saldo anda.' },
-      { titulo: 'Um fator negativo inverte o lado', texto: 'Multiplicar por −1 leva o número para o outro lado do zero, à mesma distância. Dois fatores negativos invertem duas vezes, e o resultado volta ao lado de partida.',
-        objeto: 'fator', dados: { base: 3, min: -4, max: 4, inicial: 2 }, experimente: 'Leve o fator de 2 até −2. O que muda e o que continua igual?' },
+      { titulo: 'O saldo junta entradas e dívidas', texto: 'Entradas são números positivos. Dívidas são números negativos. O saldo é a soma dos dois: cada unidade de entrada anula uma unidade de dívida, e o sinal do resultado é o do lado que sobra.',
+        objeto: 'pares', dados: { positivos: 7, negativos: 4 }, experimente: 'Deixe as dívidas maiores que as entradas. De que lado sobram unidades?',
+        regra: '`7+(-4)=3` e `4+(-7)=-3`. Com sinais diferentes, subtraia os tamanhos e fique com o sinal do maior.' },
+      { titulo: 'Tirar uma dívida faz o saldo subir', texto: 'Se uma dívida sai da lista, ela para de pesar, e o saldo sobe. Por isso, subtrair um número negativo dá o mesmo resultado que somar o oposto dele.',
+        objeto: 'fichas', dados: { valores: [8, -5, -3, 4] }, experimente: 'Tire a dívida de 5 e veja para que lado o saldo anda.', regra: '`a-(-b)=a+b`' },
+      { titulo: 'Um fator negativo inverte o lado', texto: 'Multiplicar por −1 leva o número para o outro lado do zero, à mesma distância. Um fator negativo muda o tamanho e também troca o lado.',
+        objeto: 'fator', dados: { base: 3, min: -4, max: 4, inicial: 2 }, experimente: 'Leve o fator de 2 até −2. O que muda e o que continua igual?', regra: '`(-2)*3=-6`' },
+      { titulo: 'Dois fatores negativos invertem duas vezes', texto: 'Agora o ponto de partida é uma dívida de 3. Repetir a dívida 2 vezes leva a −6. Tirar a dívida 2 vezes faz o contrário: leva a +6. A cada passo do fator para baixo, o resultado sobe 3, e isso continua valendo depois do zero.',
+        objeto: 'fator', dados: { base: -3, min: -4, max: 4, inicial: 2 }, experimente: 'Passe o fator por 2, 1, 0, −1 e −2. O resultado vai de −6 a −3, chega a 0 e segue subindo. Para onde?', regra: '`(-2)*(-3)=6`. Sinais iguais dão produto positivo, e sinais diferentes dão produto negativo.' },
       { titulo: 'O expoente só alcança o que está encostado nele', texto: 'Sem parênteses, o expoente vale só para o número. Com parênteses, vale para tudo o que está dentro, inclusive o sinal.',
         objeto: 'alternar', dados: { opcoes: [
           { expr: '-3^2', passos: ['-3^2', '-(3*3)', '-9'], texto: 'O expoente está encostado no 3. O menos fica do lado de fora.' },
@@ -229,7 +234,30 @@
         objeto: 'grupos', dados: { soltas: 2, grupos: 3, tamanho: 4 }, experimente: 'Se você somasse 2 + 3 antes, quantos grupos de quatro apareceriam? Seriam cinco, e a conta só tem três.' },
     ],
     empresa: { texto: 'Lucro é o que entrou menos tudo o que saiu. Desconto diminui o custo. Frete e taxas aumentam. Os parênteses servem para juntar os custos antes de tirá-los da receita.', tipos: ['lucro'] },
-    calculo: { titulo: 'Tirar uma função inteira', expr: 'f(x+h)-f(x)',
-      texto: 'A derivada começa medindo quanto uma função mudou. Para isso, você subtrai f(x) inteira. O menos troca o sinal de cada parcela dela, como nos parênteses deste módulo. Esquecer isso é um erro de base que atrapalha a conta de derivada desde a primeira linha.', tipo: 'parenteses-passo', nivel: 2 },
+    exemplos: [
+      { tipos: ['soma-sinais'], titulo: 'Subtrair um negativo', enunciado: 'Quanto dá esta conta?', expr: '-6-(-10)+3',
+        passos: [{ expr: '-6+10+3', porque: 'Você tira uma dívida de 10, então o saldo sobe 10.' }, { expr: '4+3', porque: 'De −6, subir 10 passa pelo zero e chega a 4.' }, { expr: '7', porque: 'Some o que falta.' }],
+        erro: 'trocar também o sinal do 6. O menos do meio vale só para o que vem depois dele.', confere: 'faça o caminho de volta. `7-3-10=-6`, que é o ponto de partida.' },
+      { tipos: ['produto-sinais'], titulo: 'Multiplicar negativos', enunciado: 'Quanto dá este produto?', expr: '(-4)*(-7)',
+        passos: [{ expr: '4*7', porque: 'Decida primeiro o sinal. São dois fatores negativos: o lado se inverte duas vezes e volta a ser positivo.' }, { expr: '28', porque: 'Depois multiplique os tamanhos.' }],
+        erro: 'levar essa regra para a soma. Em `-4-7`, há dois sinais de menos e o resultado é −11, porque são duas dívidas somadas.', confere: 'veja a sequência `(-4)*1=-4`, `(-4)*0=0`, `(-4)*(-1)=4`. Ela sobe de 4 em 4 e chega a 28 no fator −7.' },
+      { tipos: ['potencia-sinal'], titulo: 'O sinal e o expoente', enunciado: 'Compare o que está encostado no expoente.', expr: '-5^2+(-5)^2',
+        passos: [{ expr: '-(5*5)+(-5)*(-5)', porque: 'No primeiro, só o 5 está ao quadrado. No segundo, o parêntese inteiro está.' }, { expr: '-25+25', porque: 'O menos de fora continua. O menos de dentro aparece duas vezes e se desfaz.' }, { expr: '0', porque: 'Os dois valores são opostos.' }],
+        erro: 'ler −5² como 25. Sem parênteses, o expoente não alcança o sinal.', confere: 'troque −5² por 0 − 5². Fica claro que você tira 25 de zero.' },
+      { tipos: ['ordem', 'achar-erro', 'por-que'], titulo: 'O que se resolve primeiro', enunciado: 'Em que ordem se resolve esta conta?', expr: '20-3*4+2^3',
+        passos: [{ expr: '20-3*4+8', porque: 'A potência resume multiplicações: 2·2·2.' }, { expr: '20-12+8', porque: 'A multiplicação resume somas: três grupos de 4.' }, { expr: '8+8', porque: 'Soma e subtração têm o mesmo peso, então siga da esquerda para a direita.' }, { expr: '16', porque: 'Termine a soma.' }],
+        erro: 'fazer 12 + 8 antes de subtrair. O menos vale só para o 12.', confere: 'cada linha precisa valer o mesmo que a anterior. Todas aqui valem 16.' },
+      { tipos: ['mental'], titulo: 'Contas de cabeça', enunciado: 'Como fazer esta soma sem papel?', expr: '57+38',
+        passos: [{ expr: '57+40-2', porque: '38 está a 2 de 40, e somar 40 é mais fácil.' }, { expr: '97-2', porque: 'Some o número redondo.' }, { expr: '95', porque: 'Devolva os 2 que entraram a mais.' }],
+        erro: 'somar 2 no fim, em vez de tirar. Você já somou 2 a mais quando usou 40.', confere: 'separe de outro jeito. 50 + 30 = 80, 7 + 8 = 15 e 80 + 15 = 95.' },
+      { tipos: ['parenteses-passo', 'lucro'], titulo: 'Tirar um custo com desconto', enunciado: 'A receita foi de R$ 500. O custo era de R$ 320, com desconto de R$ 40. Qual foi o resultado?', expr: '500-(320-40)',
+        passos: [{ expr: '500-320+40', porque: 'O menos vale para o parêntese inteiro. O desconto diminui o custo, então ajuda o resultado.' }, { expr: '180+40', porque: 'Siga da esquerda para a direita.' }, { expr: '220', porque: 'Positivo: houve lucro de R$ 220.' }],
+        erro: 'escrever 500 − 320 − 40, como se o desconto fosse mais um custo.', confere: 'calcule o custo antes. 320 − 40 = 280, e 500 − 280 = 220.' },
+    ],
+    calculo: { titulo: 'O primeiro passo da derivada', texto: 'A derivada mede a rapidez com que uma função muda em um ponto. Ela é construída em três passos, e o primeiro depende dos sinais deste módulo:',
+      etapas: [{ expr: 'f(x+h)-f(x)', texto: 'Quanto a função mudou quando x andou h. Esta diferença ainda não é a derivada.' },
+        { expr: '(f(x+h)-f(x))/h', texto: 'A mudança dividida pelo passo h: a taxa média de variação nesse trecho.' },
+        { expr: 'h->0', texto: 'Quando h fica cada vez mais perto de zero, essa taxa pode se aproximar de um valor. Quando isso acontece, esse valor é a derivada.' }],
+      fim: 'No primeiro passo, você subtrai f(x) inteira. O menos troca o sinal de cada parcela dela, e esquecer isso estraga a conta desde o início. O terceiro passo será estudado em Limites.', tipo: 'parenteses-passo', nivel: 2 },
   });
 })(globalThis.NEXO);

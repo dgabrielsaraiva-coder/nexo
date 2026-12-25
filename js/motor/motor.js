@@ -4,8 +4,9 @@
 //   formato 'numero'  -> resposta (fração), erros [{valor, titulo, porque}]
 //   formato 'escolha' -> opcoes [{texto|expr, certa, titulo, porque}]
 //   formato 'linha'   -> linhas [expr], linhaErrada (índice), titulo, porque
+//   perguntas conceituais: conceito, o identificador da ideia avaliada
 //   comuns: enunciado, expr, dicas (3), passos [{expr, porque}], rapido, segundos, dados
-// As fórmulas (expr) usam marcação simples: + - * ^ e parênteses. A tela troca os sinais ao exibir.
+// As fórmulas (expr) seguem a marcação de js/motor/expr.js. Nos textos, fórmulas vão entre crases.
 (function (NEXO) {
   'use strict';
   const { fr, igual, lerResposta, sorteio } = NEXO.num;
