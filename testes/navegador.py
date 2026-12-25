@@ -81,6 +81,15 @@ def rodar(caso):
                     for n in range(1, 13): g.evaluate("(n) => { window.clicado = 0; document.querySelector(`.predio[data-n=\"${n}\"] path`).dispatchEvent(new MouseEvent('click', { bubbles: true })); }", n); ok(g.evaluate('clicado') == n, f'{nome}: clique no lugar {n}')
                     g.emulate_media(reduced_motion='reduce'); ok(g.evaluate("[...document.querySelectorAll('.campus *')].every((e) => getComputedStyle(e).animationName === 'none')"), f'{nome}: movimento apesar da preferência')
                     g.context.close()
+            # O mapa é só visual: a lista ao lado leva aos mesmos lugares, com estado e módulo sugerido, por teclado e em tela pequena
+            for larg in (320, 360, 1280):
+                g = pagina(larg < 700, False, larg); ir(g, ''); ok(g.get_attribute('.campus', 'aria-hidden') == 'true' and g.locator('.campus a, .campus button, .campus [tabindex]').count() == 0, f'mapa fora da leitura e do teclado em {larg}px')
+                abertos = g.evaluate("[...document.querySelectorAll('.predio.aberto')].map((e) => +e.dataset.n)"); links = g.evaluate("[...document.querySelectorAll('.lista-modulos ul a')].map((e) => ({ n: +e.hash.slice(3), nome: e.getAttribute('aria-label'), alto: e.getBoundingClientRect().height }))")
+                ok(abertos and abertos == [x['n'] for x in links], f'a lista leva a todos os lugares abertos: {abertos} {links}'); ok(all(any(q in x['nome'] for q in ('não iniciado', 'em estudo', 'dominado')) for x in links), 'estado no nome do link')
+                ok(sum('módulo sugerido agora' in x['nome'] for x in links) == 1, 'um módulo sugerido'); ok(all(x['alto'] >= 44 for x in links), f'links pequenos em {larg}px'); ok(g.locator('.lista-modulos .fechado').count() == 12 - len(links), 'módulos fechados aparecem na lista'); ok(g.evaluate(SOBRA) <= 0, f'lista com sobra em {larg}px')
+                vistos = set()
+                for _ in range(30): g.keyboard.press('Tab'); vistos.add(g.evaluate("document.activeElement.getAttribute('href')"))
+                ok(all(f"#/m{x['n']:02d}" in vistos for x in links), f'teclado não chega a todos os módulos em {larg}px'); g.context.close()
             ok(0 < gente[True] < gente[False], f'celular deveria mostrar menos gente: {gente}')
             # O tema escolhido nos ajustes vale mais que o do aparelho
             g = pagina(False, True); ir(g, 'ajustes'); g.check('input[value=claro]'); g.evaluate("location.hash = '#/'"); g.wait_for_selector('.campus'); g.evaluate(CAMPUS, [1]); ok(g.evaluate(VISIVEIS, '.poste') == 0, 'tema claro com campus de noite')
