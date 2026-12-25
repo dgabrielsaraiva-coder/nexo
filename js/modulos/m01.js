@@ -51,7 +51,7 @@
       const c = nivel === 3 ? naoZero(s, -9, 9) : 0;
       const base = dentro ? `(-${b})^2` : `-${b}^2`, q = dentro ? b * b : -b * b;
       return {
-        enunciado: 'Quanto dá?', expr: base + (c ? `+${p(c)}` : ''), resposta: q + c, dados: { b, dentro, c },
+        enunciado: 'Quanto dá?', expr: base + (c ? `+${p(c)}` : ''), resposta: q + c,
         erros: [
           { valor: -q + c, titulo: dentro ? 'O sinal também estava elevado ao quadrado' : 'O expoente não alcança esse sinal', porque: dentro ? `Os parênteses põem o sinal dentro da base: (−${b})·(−${b}) = ${b * b}.` : `Sem parênteses, o expoente vale só para o ${b}. A conta é −(${b}·${b}) = −${b * b}.` },
           { valor: (dentro ? -2 * b : -2 * b) + c, titulo: 'O expoente virou multiplicação por 2', porque: `Elevar ao quadrado é multiplicar o número por ele mesmo: ${b}·${b}, e não ${b}·2.` },

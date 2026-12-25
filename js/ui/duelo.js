@@ -2,7 +2,7 @@
 (function (NEXO) {
   'use strict';
   const { h, formula, campoResposta, icone, noves, botao, voltar, semente } = NEXO.ui;
-  const D = NEXO.duelo, P = NEXO.progresso, NOME = NEXO.config.maquina, MOD = 'm01';
+  const D = NEXO.duelo, P = NEXO.progresso, NOME = NEXO.config.maquina; let MOD = 'm01';
   const SOBRE = { calouro: 'Calcula devagar e erra com frequência.', veterano: 'Ritmo de quem já praticou.', monitor: 'Rápido e com poucos erros.', professor: 'Muito rápido e quase sem erros.', 'meu-ritmo': 'Ajustado às suas últimas contas.' };
 
   // Acertos ao longo do tempo, em degraus. Linha cheia: você. Linha tracejada: máquina.
@@ -23,12 +23,14 @@
     return s;
   }
 
-  function escolha() {
+  function escolha(id) {
+    const doDuelo = [...NEXO.motor.modulos.values()].filter((m) => m.tipos.some((t) => t.rapido)); if (doDuelo.some((m) => m.id === id)) MOD = id;
+    const contas = h('label', { class: 'escolha-contas' }, h('span', null, 'Contas do módulo'), h('select', { onchange: (ev) => { location.hash = '#/duelo/' + ev.target.value; } }, doDuelo.map((m) => h('option', { value: m.id, selected: m.id === MOD }, `${m.numero}. ${m.nome}`))));
     const op = [...D.NIVEIS, D.noMeuRitmo(P.abrir().ritmo)];
     return h('div', { class: 'pagina' }, h('header', { class: 'topo' }, voltar('#/', 'Campus'), h('span', null, 'Duelo rápido'), h('span')), h('main', { class: 'miolo' },
       h('div', { class: 'abertura' }, noves('neutro'), h('div', null, h('h1', { tabindex: -1 }, `Duelo rápido contra ${NOME}`), h('p', null, `Os dois recebem as mesmas contas, na mesma ordem, por ${D.DURACAO} segundos. Cada acerto vale 1 ponto. O que ${NOME} vai responder é decidido antes de começar.`))),
-      P.prontoParaRelogio(MOD) ? null : h('p', { class: 'contexto' }, 'Aqui há relógio. Se os sinais ainda confundem, passe antes por ', h('a', { href: `#/${MOD}/calma` }, 'Com calma'), '.'),
-      h('h2', null, 'Escolha o adversário'), h('ul', { class: 'niveis' }, op.map((n) => h('li', null, h('button', { type: 'button', 'data-nivel': n.id, onclick: () => partida(n) }, h('strong', null, n.nome), h('span', null, SOBRE[n.id])))))));
+      P.prontoParaRelogio(MOD) ? null : h('p', { class: 'contexto' }, 'Aqui há relógio. Se esse conteúdo ainda confunde, passe antes por ', h('a', { href: `#/${MOD}/calma` }, 'Com calma'), '.'),
+      contas, h('h2', null, 'Escolha o adversário'), h('ul', { class: 'niveis' }, op.map((n) => h('li', null, h('button', { type: 'button', 'data-nivel': n.id, onclick: () => partida(n) }, h('strong', null, n.nome), h('span', null, SOBRE[n.id])))))));
   }
 
   function partida(nivel) {

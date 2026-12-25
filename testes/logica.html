@@ -1,4 +1,5 @@
 <!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Testes de lógica</title>
 <pre id="saida">Os testes não terminaram.</pre>
+<script>addEventListener("error", (e) => { document.getElementById("saida").textContent += `\n${e.message || "arquivo não encontrado: " + e.target.src} (${e.lineno || ""})`; }, true);</script>
 <script src="../js/config.js"></script><script src="../js/motor/numeros.js"></script><script src="../js/motor/expr.js"></script><script src="../js/motor/motor.js"></script>
-<script src="../js/modulos/m01.js"></script><script src="../js/motor/duelo.js"></script><script src="../js/motor/progresso.js"></script><script src="logica.js"></script></html>
+<script src="../js/modulos/comum.js"></script><script src="../js/modulos/m01.js"></script><script src="../js/modulos/m02.js"></script><script src="../js/motor/duelo.js"></script><script src="../js/motor/progresso.js"></script><script src="logica.js"></script></html>
