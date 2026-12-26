@@ -11,6 +11,7 @@ O Git é a fonte das informações do projeto. Para retomar o trabalho, leia nes
   2. Novo campus no jogo: pronto no branch `campus-novo` ([Pull Request nº 4](https://github.com/dgabrielsaraiva-coder/nexo/pull/4)), à espera de aprovação.
   3. Módulos 2 a 8, **um por vez**, e depois o Duelo de raciocínio. O módulo 2 está no branch `modulo-2`, sobre `ajustes-modulo-1` ([Pull Request nº 7](https://github.com/dgabrielsaraiva-coder/nexo/pull/7)), ajustado depois da primeira análise do ChatGPT e à espera da segunda. Os módulos 3 e 4 têm uma primeira versão guardada no branch `modulos-2-a-4` (Pull Request nº 6, em espera). Os módulos 5 a 8 e o duelo não foram começados.
 - **Depois:** módulos 9 a 11, diagnóstico e publicação; por fim, trilha de Cálculo 1 e Duelo de empresas. Se o tempo apertar, a prioridade é 1, 2, 3, 4, 6, 7, 11 e Duelo rápido. Prazo da versão individual: 27/12/2026.
+- **Trilha de Cálculo:** o conteúdo obrigatório está em [ementa-calculo.md](ementa-calculo.md). A divisão em dez módulos, do 12 ao 21, é proposta do Claude e espera aprovação. A ordem atual não muda.
 - **A confirmar com o responsável:** no campus novo, os alunos com movimento leve e a presença de cada grupo só depois que o módulo do lugar é dominado.
 
 ## 25/12/2026
