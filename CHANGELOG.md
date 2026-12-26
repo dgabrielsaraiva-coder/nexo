@@ -5,6 +5,7 @@ Mudanças relevantes do projeto, da mais recente para a mais antiga.
 ## Não lançado
 
 ### 25/12/2026
+- Ementa de Cálculo registrada em `docs/ementa-calculo.md`, com a proposta de divisão em módulos e o que ela pede da base.
 - Habilidades especializadas do projeto: `/matematica`, `/pedagogia`, `/desenvolvimento` e `/testes`, em `.claude/skills/`. Regras comuns em `docs/habilidades.md`, erros recorrentes em `docs/aprendizados.md` e ponto de partida dos agentes em `CLAUDE.md`.
 - Módulo 2 (frações e decimais), com 13 tipos de exercício em três níveis, exemplos resolvidos, objetos para mexer e ponte para Cálculo 1.
 - Módulo 2, ajustes da análise do Pull Request nº 7:

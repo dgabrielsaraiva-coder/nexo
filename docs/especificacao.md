@@ -14,7 +14,7 @@ Os dois usam o mesmo motor de exercícios.
 ## Módulos
 **Base:** 1 cálculo mental, sinais e ordem; 2 frações e decimais; 3 potências e raízes; 4 álgebra; 5 razão, proporção e porcentagem; 6 equações, inequações, módulo e sistemas; 7 funções e gráficos; 8 afim e quadrática; 9 exponencial e logaritmo; 10 trigonometria; 11 taxa de variação.
 
-**Cálculo 1:** 12 limites; 13 regras de derivação; 14 regra da cadeia e outras; 15 aplicações; 16 integrais.
+**Cálculo 1:** 12 limites; 13 regras de derivação; 14 regra da cadeia e outras; 15 aplicações; 16 integrais. O conteúdo obrigatório e uma nova divisão, ainda a aprovar, estão em [ementa-calculo.md](ementa-calculo.md).
 
 Prioridade se o prazo apertar: 1, 2, 3, 4, 6, 7, 11 e Duelo rápido. Os demais aparecem como "em preparação".
 
